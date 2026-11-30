@@ -821,6 +821,83 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 #classes-card-grid .class-art-preview::after{inset:8px;border-color:rgba(226,232,240,.12);box-shadow:inset 0 0 25px rgba(34,211,238,.06),0 0 25px rgba(34,211,238,.05)}
 @media(prefers-reduced-motion:reduce){.route-card,.campaign-region,#classes-card-grid>div{transition:none!important}}
 </style>
+<style id="cellular-legends-inventory-shop-v1">
+.inventory-layout{display:grid;grid-template-columns:minmax(215px,.78fr) minmax(0,1.8fr);gap:1rem;align-items:start}
+.inventory-character-card{position:sticky;top:.4rem;min-width:0;padding:1rem;border:1px solid #155e75;border-radius:1rem;background:linear-gradient(165deg,rgba(8,47,73,.94),rgba(7,16,29,.98));box-shadow:0 16px 42px rgba(2,8,23,.28);overflow:hidden}
+.inventory-character-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#a5f3fc;font-size:.7rem;font-weight:900;letter-spacing:.14em}
+.inventory-character-heading b{padding:.25rem .5rem;border:1px solid #0e7490;border-radius:999px;color:#67e8f9;letter-spacing:normal}
+.inventory-cell-stage{position:relative;display:grid;place-items:center;min-height:180px;margin:.7rem 0 .4rem;border:1px solid rgba(34,211,238,.18);border-radius:.85rem;background:radial-gradient(ellipse at 50% 52%,rgba(34,211,238,.17),rgba(8,47,73,.08) 55%,transparent 75%)}
+.inventory-cell-aura{position:absolute;width:118px;height:118px;border:1px solid rgba(103,232,249,.4);border-radius:50%;box-shadow:0 0 35px rgba(34,211,238,.18),inset 0 0 24px rgba(34,211,238,.12);animation:inventory-cell-orbit 8s linear infinite}
+.inventory-cell-art{position:relative;z-index:1;width:145px;max-width:80%;filter:drop-shadow(0 0 15px rgba(34,211,238,.28))}
+.inventory-cell-art svg{display:block;width:100%;height:auto;max-height:150px;overflow:visible}
+.inventory-cell-level{position:absolute;bottom:.5rem;left:.5rem;right:.5rem;text-align:center;color:#bae6fd;font-size:.7rem;font-weight:800}
+.inventory-character-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.75rem 0;color:#f8fafc}
+.inventory-character-meta b{font-size:.95rem;overflow-wrap:anywhere}
+.inventory-character-meta span{color:#94a9c0;font-size:.68rem;text-align:right}
+.inventory-equipment-list{display:grid;gap:.45rem}
+.inventory-equipment-slot{padding:.55rem .65rem;border:1px solid #334e68;border-radius:.65rem;background:rgba(2,8,23,.55);min-width:0}
+.inventory-equipment-slot>span{display:block;color:#94a9c0;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.inventory-equipment-slot>b{display:block;margin:.15rem 0;color:#cbd5e1;font-size:.8rem;overflow-wrap:anywhere}
+.inventory-equipment-slot>small{display:block;color:#8195aa;font-size:.68rem;line-height:1.45}
+.inventory-equipment-slot.is-equipped{border-color:rgba(34,211,238,.48);background:rgba(8,145,178,.12)}
+.inventory-equipment-slot.is-equipped>b{color:#a5f3fc}
+.inventory-equipment-count{margin-top:.65rem;color:#67e8f9;font-size:.72rem;font-weight:800;text-align:center}
+.inventory-main{display:grid;gap:.75rem;min-width:0}
+.inventory-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.1rem}
+.inventory-kicker{display:block;color:#67e8f9;font-size:.65rem;font-weight:900;letter-spacing:.16em}
+.inventory-panel-heading h3,.market-topline h3{margin:.15rem 0;color:#f8fafc;font-size:1.25rem;font-weight:900}
+.inventory-panel-heading p{margin:.2rem 0 0;color:#94a9c0;font-size:.8rem}
+.inventory-total-items{display:flex;align-items:baseline;gap:.35rem;padding:.45rem .65rem;border:1px solid #155e75;border-radius:.65rem;background:#164e6333;color:#bae6fd;white-space:nowrap}
+.inventory-total-items b{font-size:1.05rem;color:#f8fafc}
+.inventory-total-items span{font-size:.7rem}
+.inventory-section,.market-section{min-width:0;padding:.85rem;border:1px solid var(--cl-line);border-radius:.85rem;background:rgba(7,16,29,.55)}
+.inventory-section-heading{display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem}
+.inventory-section-heading>i{display:grid;place-items:center;width:2rem;height:2rem;flex-shrink:0;border:1px solid #155e75;border-radius:.6rem;background:#164e6333;color:#67e8f9}
+.inventory-section-heading h4{color:#f8fafc;font-size:.95rem;font-weight:900}
+.inventory-section-heading small{display:block;margin-top:.1rem;color:#94a9c0;font-size:.72rem;line-height:1.4}
+.inventory-count{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;margin-left:.2rem;padding:0 .25rem;border-radius:999px;background:#164e63;color:#a5f3fc;font-size:.68rem}
+.inventory-section .material-strip{margin-bottom:0}
+.inventory-section .recipe-list{gap:.5rem}
+.inventory-section .recipe-card{flex-wrap:wrap}
+.inventory-section .recipe-card>div{flex:1 1 170px}
+.inventory-section .recipe-card button{min-width:104px}
+.vitals-stats{min-width:0}
+.vitals-stat-lines{display:flex;flex-wrap:wrap;gap:.25rem .7rem}
+.vitals-stat-lines>span{white-space:nowrap}
+.vitals-wallet{display:flex;align-items:center;justify-content:space-between;gap:.45rem;padding:.45rem .5rem;border:1px solid rgba(217,119,6,.45);border-radius:.7rem;background:linear-gradient(110deg,rgba(120,53,15,.3),rgba(30,41,59,.55))}
+.vitals-wallet-total{display:flex;align-items:center;gap:.4rem;min-width:0;color:#fbbf24}
+.vitals-wallet-total>i{width:1.25rem;height:1.25rem;flex-shrink:0}
+.vitals-wallet-total>span{display:flex;align-items:baseline;gap:.25rem;flex-wrap:wrap}
+.vitals-wallet-total small{color:#cbd5e1;font-size:.66rem}
+.vitals-wallet-total b{color:#fde68a;font-size:1.05rem;font-weight:900;font-variant-numeric:tabular-nums}
+.vitals-wallet-links{display:flex;gap:.3rem;flex-shrink:0}
+.vitals-wallet-links button,.market-inventory-link{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .55rem;border:1px solid #155e75;border-radius:.55rem;background:#164e63;color:#a5f3fc;font-size:.7rem;font-weight:800;white-space:nowrap}
+.vitals-wallet-links button:hover,.market-inventory-link:hover{background:#0e7490;color:white}
+.vitals-wallet-links svg,.market-inventory-link svg{width:.9rem;height:.9rem}
+.market-topline{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.45rem}
+.market-topline .panel-note{margin:.2rem 0 0}
+.market-balance{display:flex;align-items:center;gap:.55rem;padding:.65rem .8rem;border:1px solid rgba(217,119,6,.55);border-radius:.75rem;background:linear-gradient(110deg,rgba(120,53,15,.34),rgba(30,41,59,.62));color:#fbbf24;white-space:nowrap}
+.market-balance>i{width:1.35rem;height:1.35rem}
+.market-balance small,.market-balance b{display:block}
+.market-balance small{color:#cbd5e1;font-size:.65rem}
+.market-balance b{color:#fde68a;font-size:1.05rem;font-weight:900;font-variant-numeric:tabular-nums}
+.market-balance b span{font-size:.68rem;color:#fbbf24}
+.market-inventory-link{margin-bottom:.8rem}
+.market-section{margin-top:.7rem}
+.market-item-card{position:relative;overflow:hidden}
+.market-purchase-success{border-color:#34d399!important;box-shadow:0 0 0 2px rgba(52,211,153,.22),0 0 28px rgba(52,211,153,.18);animation:market-purchase-pop .72s ease}
+.market-purchase-success::after{content:"✓ AANKOOP GELUKT";position:absolute;top:.45rem;right:.55rem;padding:.24rem .45rem;border:1px solid rgba(52,211,153,.55);border-radius:999px;background:rgba(6,78,59,.94);color:#a7f3d0;font-size:.62rem;font-weight:900;letter-spacing:.05em;pointer-events:none;animation:market-purchase-label 1.55s ease both}
+.wallet-purchase-success{animation:wallet-purchase-pulse .9s ease}
+@keyframes inventory-cell-orbit{to{transform:rotate(360deg)}}
+@keyframes market-purchase-pop{0%{transform:scale(.985);filter:brightness(1)}35%{transform:scale(1.012);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes market-purchase-label{0%{opacity:0;transform:translateY(-5px) scale(.85)}20%,75%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-3px) scale(.95)}}
+@keyframes wallet-purchase-pulse{0%,100%{box-shadow:0 0 0 rgba(245,158,11,0)}45%{box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 20px rgba(245,158,11,.24)}}
+@media(max-width:900px){.rest-vitals{grid-template-columns:minmax(120px,1fr) minmax(200px,1.5fr)}.vitals-stats{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(230px,1.2fr);align-items:center;gap:.6rem}.inventory-layout{grid-template-columns:minmax(190px,.72fr) minmax(0,1.4fr)}}
+@media(max-width:680px){.rest-vitals{grid-template-columns:1fr;gap:.65rem}.vitals-stats{grid-column:auto;grid-template-columns:1fr}.inventory-layout{grid-template-columns:1fr}.inventory-character-card{position:relative;top:auto}.inventory-cell-stage{min-height:145px}.inventory-cell-art{width:125px}.inventory-equipment-list{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-equipment-slot{padding:.45rem}.inventory-equipment-slot>b{font-size:.7rem}.inventory-equipment-slot>small{font-size:.62rem}.market-topline{align-items:flex-start;flex-direction:column}.market-balance{align-self:stretch}.inventory-section .recipe-card button{flex:1 0 100%}}
+@media(prefers-reduced-motion:reduce){.inventory-cell-aura,.market-purchase-success,.wallet-purchase-success{animation:none!important}}
+html[data-reduced-motion="true"] .inventory-cell-aura{animation:none!important}
+</style>
+
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2430,10 +2507,10 @@ class SquadEngine{
         };
         function ownVitalsHTML(m){
             if(!m?.classKey)return '<div class="rest-vitals-empty">Kies je klasse om je HP, ATP en uitrusting te bekijken.</div>';
-            const stats=memberStats(m),hero=HERO_CLASSES[m.classKey];
-            return '<div class="vitals-identity"><b>'+escapeHTML(m.name)+(m.id!=='solo'?' · Jij':'')+'</b><span>'+hero.name+' · Level '+m.level+'</span></div><div class="vitals-bars">'+resourceBarHTML(m.hp,m.maxHp,'hp')+resourceBarHTML(m.atp,m.maxAtp,'atp')+'</div><div class="vitals-stats"><span><b>'+stats.attack+'</b> aanval</span><span><b>'+stats.armor+'</b> armor</span><span><b>'+m.attributePoints+'</b> punten</span><span><b>'+(m.inventory.coins??0)+'</b> munten</span></div>';
+            const stats=memberStats(m),hero=HERO_CLASSES[m.classKey],prefix=isSquadMode?'squad':'solo',coins=m.inventory?.coins??0;
+            return '<div class="vitals-identity"><b>'+escapeHTML(m.name)+(m.id!=='solo'?' · Jij':'')+'</b><span>'+hero.name+' · Level '+m.level+'</span></div><div class="vitals-bars">'+resourceBarHTML(m.hp,m.maxHp,'hp')+resourceBarHTML(m.atp,m.maxAtp,'atp')+'</div><div class="vitals-stats"><div class="vitals-stat-lines"><span><b>'+stats.attack+'</b> aanval</span><span><b>'+stats.armor+'</b> armor</span><span><b>'+m.attributePoints+'</b> punten</span></div><div class="vitals-wallet"><div class="vitals-wallet-total"><i data-lucide="coins" aria-hidden="true"></i><span><small>Jouw saldo</small><b>'+coins+'</b><small>munten</small></span></div><div class="vitals-wallet-links"><button type="button" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Inventory</button><button type="button" onclick="setRestTab(\''+prefix+'\',\'market\')"><i data-lucide="shopping-bag" aria-hidden="true"></i>Market</button></div></div></div>';
         }
-        function upgradesHTML(m,disabled){
+                function upgradesHTML(m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
             const hero=HERO_CLASSES[m.classKey],floor=xpForLevel(m.level),next=xpForLevel(m.level+1),progress=m.level>=MAX_PLAYER_LEVEL?100:Math.round((m.xp-floor)/(next-floor)*100);
             return '<div class="panel-title"><h3>Attribute points</h3><span>'+m.attributePoints+' beschikbaar</span></div><div class="xp-caption"><b>Level '+m.level+'</b><span>'+m.xp+' XP · '+(m.level>=MAX_PLAYER_LEVEL?'Maximaal level':(next-m.xp)+' tot level '+(m.level+1))+'</span></div><div class="xp-track"><span style="width:'+progress+'%"></span></div><div class="attribute-grid">'+Object.entries(ATTRIBUTES).map(([key,definition])=>{
@@ -2453,15 +2530,57 @@ class SquadEngine{
         }
         function inventoryHTML(s,m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
-            const inv=m.inventory,locked=disabled;
-            return '<div class="panel-title"><h3>Jouw inventory</h3><span>'+(inv.coins??0)+' munten</span></div><p class="panel-note">Materialen, alle verzamelde armors en uitrusting, verbruiksitems en questbeloningen.</p>'+materialsHTML(inv.materials)+
-            '<h3>Uitrusting · '+inv.gear.length+' items</h3><div class="recipe-list">'+(inv.gear.length?inv.gear.map(id=>{const r=GEAR_RECIPES.find(r=>r.id===id);if(!r)return '';const equipped=m.equipment[r.slot]===id;return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[r.slot]+' · Tier '+r.tier+'</span><h4>'+r.name+'</h4><p>'+r.description+'</p></div><button onclick="equipItem(\''+r.slot+'\','+(equipped?'null':"'"+id+"'")+')" '+(disabled?'disabled':'')+'>'+(equipped?'Afdoen':'Uitrusten')+'</button></article>';}).join(''):'<p class="panel-note">Nog geen uitrusting. Craft een armor of koop er een in Market.</p>')+'</div><h3>Verbruiksitems</h3><div class="recipe-list">'+MARKET_STOCK.filter(o=>o.kind==='item').map(o=>'<article class="recipe-card"><div><h4>'+o.name+' × '+(inv.items?.[o.id]??0)+'</h4><p>'+o.description+'</p></div><button onclick="useInventoryItem(\''+o.id+'\')" '+(locked||!(inv.items?.[o.id])||m[o.id==='health'?'hp':'atp']>=m[o.id==='health'?'maxHp':'maxAtp']?'disabled':'')+'>Gebruiken</button></article>').join('')+'</div><h3>Quests & beloningen</h3><div class="recipe-list">'+CAMPAIGN_QUESTS.map(q=>{const claimed=inv.quests?.includes(q.id),done=s[q.stat]>=q.target;return '<article class="recipe-card"><div><h4>'+q.name+'</h4><p>'+q.description+' '+Math.min(q.target,s[q.stat])+' / '+q.target+'</p><p>+'+q.coins+' munten · '+Object.entries(q.drops).map(([k,n])=>n+' '+MATERIALS[k].short).join(' · ')+' · 1 '+(q.item==='health'?'herstelserum':'ATP-tonicum')+'</p></div><button onclick="claimInventoryQuest(\''+q.id+'\')" '+(locked||claimed||!done?'disabled':'')+'>'+(claimed?'Ontvangen':done?'Claimen':'Bezig')+'</button></article>';}).join('')+'</div>'+(isSquadMode?'<p class="panel-note">Je squad, inventory en questbeloningen worden opgeslagen op de gameserver.</p>':'<p class="panel-note">Je solo-voortgang wordt automatisch opgeslagen in deze browser. Een nieuwe campagne begint met een lege inventory en 40 munten.</p>');
+            const inv=m.inventory,locked=disabled,prefix=isSquadMode?'squad':'solo';
+            const equippedSlots=Object.entries(EQUIPMENT_SLOTS).map(([slot,label])=>{
+                const gear=GEAR_RECIPES.find(r=>r.id===m.equipment?.[slot]&&inv.gear.includes(r.id));
+                return '<div class="inventory-equipment-slot '+(gear?'is-equipped':'')+'"><span>'+label+'</span><b>'+escapeHTML(gear?.name||'Niet uitgerust')+'</b><small>'+escapeHTML(gear?.description||'Geen uitrusting op deze plek.')+'</small></div>';
+            }).join('');
+            const gearCards=inv.gear.map(id=>{
+                const r=GEAR_RECIPES.find(item=>item.id===id);if(!r)return '';
+                const equipped=m.equipment?.[r.slot]===id;
+                return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[r.slot]+' · Tier '+r.tier+'</span><h4>'+escapeHTML(r.name)+'</h4><p>'+escapeHTML(r.description)+'</p></div><button onclick="equipItem(\''+r.slot+'\','+(equipped?'null':"'"+id+"'")+')" '+(locked?'disabled':'')+'>'+(equipped?'Afdoen':'Uitrusten')+'</button></article>';
+            }).join('');
+            const consumableCards=MARKET_STOCK.filter(o=>o.kind==='item').map(o=>{
+                const count=inv.items?.[o.id]??0,health=o.id==='health',current=health?m.hp:m.atp,maximum=health?m.maxHp:m.maxAtp;
+                return '<article class="recipe-card"><div><span class="recipe-type">Verbruiksitem · '+(health?'HP':'ATP')+'</span><h4>'+escapeHTML(o.name)+' × '+count+'</h4><p>'+escapeHTML(o.description)+'</p></div><button onclick="useInventoryItem(\''+o.id+'\')" '+(locked||!count||current>=maximum?'disabled':'')+'>Gebruiken</button></article>';
+            }).join('');
+            const questCards=CAMPAIGN_QUESTS.map(q=>{
+                const claimed=inv.quests?.includes(q.id),done=s[q.stat]>=q.target;
+                return '<article class="recipe-card"><div><span class="recipe-type">Questbeloning</span><h4>'+escapeHTML(q.name)+'</h4><p>'+escapeHTML(q.description)+' '+Math.min(q.target,s[q.stat])+' / '+q.target+'</p><p>+'+q.coins+' munten · '+Object.entries(q.drops).map(([k,n])=>n+' '+MATERIALS[k].short).join(' · ')+' · 1 '+(q.item==='health'?'herstelserum':'ATP-tonicum')+'</p></div><button onclick="claimInventoryQuest(\''+q.id+'\')" '+(locked||claimed||!done?'disabled':'')+'>'+(claimed?'Ontvangen':done?'Claimen':'Bezig')+'</button></article>';
+            }).join('');
+            return '<div class="inventory-layout"><aside class="inventory-character-card"><div class="inventory-character-heading"><span>JOUW CEL</span><b>Uitgerust</b></div><div class="inventory-cell-stage"><span class="inventory-cell-aura"></span><div class="inventory-cell-art">'+heroSpriteSVG(m.classKey,'inventory-'+prefix)+'</div><span class="inventory-cell-level">Lv. '+m.level+' · '+escapeHTML(HERO_CLASSES[m.classKey].role)+'</span></div><div class="inventory-character-meta"><b>'+escapeHTML(m.name)+'</b><span>Huidige uitrusting</span></div><div class="inventory-equipment-list">'+equippedSlots+'</div><div class="inventory-equipment-count">'+Object.values(m.equipment||{}).filter(Boolean).length+' / '+Object.keys(EQUIPMENT_SLOTS).length+' slots gevuld</div></aside><div class="inventory-main"><div class="inventory-panel-heading"><div><span class="inventory-kicker">PLAYER INVENTORY</span><h3>Jouw inventory</h3><p>Alles wat je hebt verzameld, overzichtelijk per categorie.</p></div><div class="inventory-total-items"><b>'+(inv.gear.length+Object.values(inv.items||{}).reduce((a,n)=>a+(Number(n)||0),0))+'</b><span>items</span></div></div><section class="inventory-section"><div class="inventory-section-heading"><i data-lucide="layers" aria-hidden="true"></i><div><h4>Materialen</h4><small>Grondstoffen voor crafting en upgrades</small></div></div>'+materialsHTML(inv.materials)+'</section><section class="inventory-section"><div class="inventory-section-heading"><i data-lucide="shield" aria-hidden="true"></i><div><h4>Uitrusting <span class="inventory-count">'+inv.gear.length+'</span></h4><small>Armor, focus en energie-items</small></div></div><div class="recipe-list">'+(gearCards||'<p class="panel-note">Nog geen uitrusting. Craft een item of koop er een in de Market.</p>')+'</div></section><section class="inventory-section"><div class="inventory-section-heading"><i data-lucide="flask-conical" aria-hidden="true"></i><div><h4>Verbruiksitems</h4><small>Herstel HP of ATP tijdens een rustpauze</small></div></div><div class="recipe-list">'+consumableCards+'</div></section><section class="inventory-section"><div class="inventory-section-heading"><i data-lucide="gift" aria-hidden="true"></i><div><h4>Quests & beloningen</h4><small>Claim beloningen zodra je doelen hebt voltooid</small></div></div><div class="recipe-list">'+questCards+'</div></section>'+(isSquadMode?'<p class="panel-note">Je squad, inventory en questbeloningen worden opgeslagen op de gameserver.</p>':'<p class="panel-note">Je solo-voortgang wordt automatisch opgeslagen in deze browser.</p>')+'</div></div>';
         }
-        function marketHTML(m,disabled){
+                function marketHTML(m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
-            return '<div class="panel-title"><h3>Golgi-market</h3><span>'+m.inventory.coins+' munten</span></div><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze. Elke derde route biedt ook een marketstop met 25 bonusmunten.</p><div class="recipe-list">'+MARKET_STOCK.map(o=>{const owned=o.kind==='gear'&&m.inventory.gear.includes(o.id),locked=m.level<(o.level||1),full=o.kind==='material'?m.inventory.materials[o.id]>=999:o.kind==='item'?m.inventory.items[o.id]>=99:false;return '<article class="recipe-card"><div><span class="recipe-type">'+(o.kind==='gear'?'Uitrusting · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem')+'</span><h4>'+o.name+'</h4><p>'+o.description+'</p></div><button onclick="buyMarketItem(\''+o.id+'\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';}).join('')+'</div>';
+            const sections=[
+                {kind:'gear',title:'Uitrusting',note:'Armor en uitrusting die je personage sterker maken.',icon:'shield'},
+                {kind:'material',title:'Materialen',note:'Grondstoffen voor crafting en betere uitrusting.',icon:'layers'},
+                {kind:'item',title:'Verbruiksitems',note:'Herstelitems voor HP en ATP tijdens rustpauzes.',icon:'flask-conical'}
+            ];
+            const groups=sections.map(section=>{
+                const items=MARKET_STOCK.filter(o=>o.kind===section.kind).map(o=>{
+                    const owned=o.kind==='gear'&&m.inventory.gear.includes(o.id),locked=m.level<(o.level||1),full=o.kind==='material'?m.inventory.materials[o.id]>=999:o.kind==='item'?m.inventory.items[o.id]>=99:false;
+                    return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div><span class="recipe-type">'+(o.kind==='gear'?'Uitrusting · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem')+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div><button onclick="buyMarketItem(\''+o.id+'\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
+                }).join('');
+                return '<section class="market-section"><div class="inventory-section-heading"><i data-lucide="'+section.icon+'" aria-hidden="true"></i><div><h4>'+section.title+'</h4><small>'+section.note+'</small></div></div><div class="recipe-list">'+items+'</div></section>';
+            }).join('');
+            const prefix=isSquadMode?'squad':'solo';
+            return '<div class="market-topline"><div><span class="inventory-kicker">TRADE OUTPOST</span><h3>Golgi-market</h3><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze.</p></div><div class="market-balance"><i data-lucide="coins" aria-hidden="true"></i><div><small>Jouw saldo</small><b>'+m.inventory.coins+' <span>munten</span></b></div></div></div><button type="button" class="market-inventory-link" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Bekijk je inventory</button>'+groups;
         }
-        window.newSoloCampaign=function(){if(!confirm('Een nieuwe expeditie starten? Je huidige solo-voortgang wordt gewist.'))return;try{localStorage.removeItem('cellular-solo-v1');}catch{}soloEngine=null;startSoloMode();};
+        function showPurchaseFeedback(itemId){
+            const offer=MARKET_STOCK.find(o=>o.id===itemId);if(!offer)return;
+            showNotification('Aankoop gelukt: '+offer.name+' is toegevoegd aan je inventory.','success');
+            if(gameState.audioEnabled){
+                if(!combatAudio)prepareCombatAudio();
+                if(combatAudio?.state==='suspended')combatAudio.resume().then(()=>combatSound('purchase')).catch(()=>{});
+                else combatSound('purchase');
+            }
+            const card=Array.from(document.querySelectorAll('[data-market-item]')).find(el=>el.dataset.marketItem===itemId);
+            if(card&&!gameSettings.reducedMotion){card.classList.remove('market-purchase-success');void card.offsetWidth;card.classList.add('market-purchase-success');setTimeout(()=>card.classList.remove('market-purchase-success'),1700);}
+            const prefix=isSquadMode?'squad':'solo',wallet=document.getElementById(prefix+'-vitals')?.querySelector('.vitals-wallet-total');
+            if(wallet&&!gameSettings.reducedMotion){wallet.classList.remove('wallet-purchase-success');void wallet.offsetWidth;wallet.classList.add('wallet-purchase-success');setTimeout(()=>wallet.classList.remove('wallet-purchase-success'),1000);}
+        }
+                window.newSoloCampaign=function(){if(!confirm('Een nieuwe expeditie starten? Je huidige solo-voortgang wordt gewist.'))return;try{localStorage.removeItem('cellular-solo-v1');}catch{}soloEngine=null;startSoloMode();};
         window.buyMarketItem=itemId=>campaignCommand('buy',{itemId});
         window.useInventoryItem=itemId=>campaignCommand('use-item',{itemId});
         window.claimInventoryQuest=questId=>campaignCommand('claim-quest',{questId});
@@ -2522,12 +2641,21 @@ class SquadEngine{
             setRestTab(prefix,restTabs[prefix]);if(scroll)scroll.scrollTop=scrollTop;refreshIcons();
         }
         async function campaignCommand(command,payload={}){
-            if(campaignRequestPending)return;campaignRequestPending=true;
-            try{if(isSquadMode){await network.request(command,payload);renderSquadLobby();}else{soloEngine.command('solo',command,payload);syncMemberToGame();updateMapProgress();}}
-            catch(error){showNotification(error.message,'error');}
-            finally{campaignRequestPending=false;if(isSquadMode)renderSquadLobby();else updateMapProgress();}
+            if(campaignRequestPending)return;
+            campaignRequestPending=true;
+            if(command==='buy')prepareCombatAudio();
+            let purchaseConfirmed=false;
+            try{
+                if(isSquadMode){await network.request(command,payload);if(command==='buy')purchaseConfirmed=true;renderSquadLobby();}
+                else{soloEngine.command('solo',command,payload);if(command==='buy')purchaseConfirmed=true;syncMemberToGame();updateMapProgress();}
+            }catch(error){showNotification(error.message,'error');}
+            finally{
+                campaignRequestPending=false;
+                if(isSquadMode)renderSquadLobby();else updateMapProgress();
+                if(purchaseConfirmed)showPurchaseFeedback(payload.itemId);
+            }
         }
-        window.allocateAttribute=key=>campaignCommand('attribute',{key});
+                window.allocateAttribute=key=>campaignCommand('attribute',{key});
         window.chooseRest=choice=>campaignCommand('rest',{choice});
         window.setQuestionDifficulty=questionMode=>campaignCommand('preferences',{questionMode});
         window.craftItem=recipeId=>campaignCommand('craft',{recipeId});
@@ -2568,11 +2696,17 @@ class SquadEngine{
         }
         function combatSound(kind){
             if(!combatAudio||combatAudio.state!=='running'||!gameState.audioEnabled)return;
-            try{const oscillator=combatAudio.createOscillator(),gain=combatAudio.createGain(),now=combatAudio.currentTime;
-                oscillator.type=kind==='heal'||kind==='level'?'sine':'triangle';oscillator.frequency.setValueAtTime(kind==='heal'?520:kind==='level'?660:kind==='miss'?170:280,now);oscillator.frequency.exponentialRampToValueAtTime(kind==='heal'||kind==='level'?880:100,now+.16);const volumeScale=gameSettings.volume/100;gain.gain.setValueAtTime(.035*volumeScale,now);gain.gain.exponentialRampToValueAtTime(.001*volumeScale,now+.2);oscillator.connect(gain);gain.connect(combatAudio.destination);oscillator.start(now);oscillator.stop(now+.21);
+            try{
+                const oscillator=combatAudio.createOscillator(),gain=combatAudio.createGain(),now=combatAudio.currentTime,volumeScale=gameSettings.volume/100,purchase=kind==='purchase';
+                oscillator.type=kind==='heal'||kind==='level'||purchase?'sine':'triangle';
+                oscillator.frequency.setValueAtTime(purchase?660:kind==='heal'?520:kind==='level'?660:kind==='miss'?170:280,now);
+                oscillator.frequency.exponentialRampToValueAtTime(purchase?1180:kind==='heal'||kind==='level'?880:100,now+(purchase?0.26:0.16));
+                gain.gain.setValueAtTime((purchase?0.045:0.035)*volumeScale,now);
+                gain.gain.exponentialRampToValueAtTime(.001*volumeScale,now+(purchase?0.3:0.2));
+                oscillator.connect(gain);gain.connect(combatAudio.destination);oscillator.start(now);oscillator.stop(now+(purchase?0.31:0.21));
             }catch{}
         }
-        function showCombatTrail(actor,card,kind){
+                function showCombatTrail(actor,card,kind){
             if(!actor?.getBoundingClientRect||!card?.getBoundingClientRect||!['heal','energy'].includes(kind))return null;
             const arena=document.getElementById('battle-arena-card'),origin=arena.getBoundingClientRect(),a=actor.getBoundingClientRect(),b=card.getBoundingClientRect(),x=a.left+a.width/2-origin.left,y=a.top+a.height/2-origin.top,dx=b.left+b.width/2-origin.left-x,dy=b.top+b.height/2-origin.top-y;
             const line=document.createElement('span');line.className='combat-trail';line.style.left=x+'px';line.style.top=y+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';line.style.setProperty('--trail-color',kind==='heal'?'#34d399':'#38bdf8');arena.appendChild(line);return line;

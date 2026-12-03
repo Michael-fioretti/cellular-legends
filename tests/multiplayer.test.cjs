@@ -136,7 +136,8 @@ test('concurrent retries buy once and both players observe the resulting invento
  assert.equal(state.members[host.id].inventory.coins,before.coins-8);
  assert.equal(state.members[host.id].inventory.materials.lipid,before.materials.lipid+1);
  assert.equal(state.members[guest.id].inventory.coins,100);
- const unchanged=clone(state);rejected(await f.command(host,'buy',{itemId:'nucleus'}));
+ await f.app.store.update(host.code,record=>{(record.state??record).members[host.id].inventory.coins=0;});
+ const unchanged=accepted(await f.read(guest)).state;rejected(await f.command(host,'buy',{itemId:'nucleus'}));
  assert.deepEqual(accepted(await f.read(guest)).state,unchanged);
 });
 
@@ -204,7 +205,7 @@ test('a defeated squad can buy one server-validated revive per player and retry 
   const state=record.state??record;for(const member of Object.values(state.members))member.hp=0;
   const engine=new sharedRules.SquadEngine(state);engine.nextTurn();engine.publish();
  });
- await f.app.store.update(host.code,record=>{(record.state??record).members[guest.id].inventory.coins=10;});
+ await f.app.store.update(host.code,record=>{const members=(record.state??record).members;members[host.id].inventory.coins=40;members[guest.id].inventory.coins=10;});
  const defeated=accepted(await f.read(host)).state;
  assert.equal(defeated.status,'lobby');assert.equal(defeated.battle.result,'defeat');
  const unchanged=accepted(await f.read(guest)).state;

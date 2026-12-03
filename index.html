@@ -1591,6 +1591,12 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
                 if(command!=='leave')this.apply(result);
                 return result;
             }
+            async refresh(){
+                if(this.closed||!this.code)return null;
+                const result=await this.api('/api/squads/'+this.code);
+                this.apply(result);
+                return result;
+            }
             async generateInvite(){
                 const result=await this.api('/api/squads/'+this.code+'/invite',{requestId:crypto.randomUUID()});
                 this.inviteUrl=new URL(result.inviteUrl,SITE_ORIGIN).href;this.apply(result);renderSquadLobby();return this.inviteUrl;
@@ -2047,7 +2053,7 @@ const ROUTE_PLACES=[
  {id:'shelter',name:'Membraanschuilplaats',type:'Bescherming',icon:'shield',description:'Het team bereidt een beschermende laag voor.',reward:'Volgend gevecht: vijanden doen 20% minder schade',effect:'shelter'},
  {id:'archive',name:'DNA-archief',type:'Zeldzame vondst',icon:'dna',description:'Vind een fragment voor geavanceerde recepten.',reward:'Iedereen: +1 kernfragment · +2 eiwit',effect:'rare'}
 ];
-function emptyInventory(){return {materials:{lipid:0,protein:0,mineral:0,nucleus:0},gear:[],coins:40,items:{health:0,energy:0},quests:[]};}
+function emptyInventory(){return {materials:{lipid:0,protein:0,mineral:0,nucleus:0},gear:[],coins:100,items:{health:0,energy:0},quests:[]};}
 const MARKET_STOCK=[
  {id:'lipid',name:'Membraanlipiden',kind:'material',price:8,description:'Bouwstof voor armor en energie-items.'},
  {id:'protein',name:'Eiwitvezels',kind:'material',price:8,description:'Bouwstof voor armor en focus.'},
@@ -2055,7 +2061,7 @@ const MARKET_STOCK=[
  {id:'nucleus',name:'Celkernfragment',kind:'material',price:45,description:'Zeldzame bouwstof voor hogere tiers.'},
  {id:'health',name:'Herstelserum',kind:'item',price:20,description:'Herstelt 40% HP tijdens een rustpauze.'},
  {id:'energy',name:'ATP-tonicum',kind:'item',price:20,description:'Herstelt 40% ATP tijdens een rustpauze.'},
- ...GEAR_RECIPES.map(r=>({id:r.id,name:r.name,kind:'gear',price:r.tier*90,level:r.level,description:r.description}))
+ ...GEAR_RECIPES.map(r=>({id:r.id,name:r.name,kind:'gear',price:r.id==='membrane-1'?50:r.tier*90,level:r.level,description:r.description}))
 ];
 const CAMPAIGN_QUESTS=[
  {id:'first-hunt',name:'Eerste buit',description:'Versla 3 vijanden.',target:3,stat:'teamKills',coins:30,drops:{protein:2},item:'health'},
@@ -2065,7 +2071,7 @@ const CAMPAIGN_QUESTS=[
 ];
 function normalizeInventory(m){
  m.inventory??=emptyInventory();const inv=m.inventory;
- inv.coins??=40;inv.items??={health:0,energy:0};inv.quests??=[];
+ inv.coins??=100;inv.items??={health:0,energy:0};inv.quests??=[];
 }
 function claimQuest(state,m,id){
  const q=CAMPAIGN_QUESTS.find(q=>q.id===id);
@@ -3114,7 +3120,17 @@ class SquadEngine{
             prepareCombatAudio();
             actionBusy=true;enableBattleActions(false);
             try{const b=s.battle,action={targetId:selectedEnemyId,allyId:selectedAllyId,battleId:b.id,turnNumber:b.turnNumber,...payload};if(isSquadMode)await network.request('action',action);else{soloEngine.command('solo','action',action);renderCampaignBattle(soloEngine.state);}return true;}
-            catch(error){showNotification(error.message,'error');return false;}
+            catch(error){
+                showNotification(error.message,'error');
+                if(isSquadMode&&network&&!network.closed){
+                    try{await network.refresh();}
+                    catch(refreshError){
+                        network.unreachable=true;
+                        connectionStatus('Verbinding tijdelijk weg. De beurt wordt opnieuw gecontroleerd…',true);
+                    }
+                }
+                return false;
+            }
             finally{actionBusy=false;if(isSquadMode)syncSquadBattleState();else renderCampaignBattle(soloEngine.state);}
         }
 
@@ -3222,9 +3238,15 @@ class SquadEngine{
         };
         window.confirmQuizResult = async function() {
             if (!quizAnswered || !gameState.pendingAction || actionBusy) return;
+            const currentBattle=activeCampaign()?.battle;
+            if(quizTurn&&(quizTurn.battleId!==currentBattle?.id||quizTurn.turnNumber!==currentBattle?.turnNumber)){
+                resetBattleInteraction();
+                showNotification('Deze beurt is inmiddels voorbij. De game is bijgewerkt.','warning');
+                return;
+            }
             const correct = quizAnswerIndex === currentQuizData.correct;
             const pendingAction=gameState.pendingAction;
-            const battle=activeCampaign()?.battle,battleId=battle?.id,turnNumber=battle?.turnNumber;
+            const battle=currentBattle,battleId=battle?.id,turnNumber=battle?.turnNumber;
             const actionPayload={};
             for(const key of ['type','skillId','targetId','allyId','itemId'])if(Object.hasOwn(pendingAction,key))actionPayload[key]=pendingAction[key];
             const payload = {...actionPayload,quizId:currentQuizData.id,answer:quizAnswerIndex,...(quizTurn||{})};
@@ -3236,11 +3258,17 @@ class SquadEngine{
                 updateHeaderHUD();
             } else {
                 const current=activeCampaign();
-                if(current?.status==='battle'&&current.battle?.id===battleId&&current.battle?.turnNumber===turnNumber){
+                if(current?.status==='battle'&&current.battle?.id===battleId&&current.battle?.turnNumber===turnNumber&&!network?.unreachable){
                     gameState.pendingAction=pendingAction;
                     document.getElementById('quiz-modal').classList.remove('hidden');
                     document.getElementById('quiz-continue-btn').disabled=false;
                     enableBattleActions(false);
+                }else{
+                    gameState.pendingAction=null;
+                    quizTurn=null;currentQuizData=null;quizAnswered=false;
+                    clearInterval(quizTimerInterval);
+                    document.getElementById('quiz-modal').classList.add('hidden');
+                    if(network?.unreachable)showNotification('Verbinding weggevallen. De game werkt de beurt bij zodra de verbinding terug is.','warning');
                 }
             }
         };

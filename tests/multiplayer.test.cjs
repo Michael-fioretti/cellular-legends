@@ -93,6 +93,7 @@ function movePayload(state,player,question,answer,skill=skillFor(player)){
 test('two players share one squad while sessions and invitation credentials stay private',async t=>{
  const f=await fixture(t),host=await create(f),invite=await invitation(f,host),guest=await join(f,host,'Guest',invite);
  const hostView=accepted(await f.read(host)),guestView=accepted(await f.read(guest));
+ assert.equal(hostView.state.members[host.id].inventory.coins,100);assert.equal(guestView.state.members[guest.id].inventory.coins,100);
  assert.deepEqual(hostView.state,guestView.state);assert.equal(Object.keys(hostView.state.members).length,2);
  assertNoCredentials(hostView,[host.token,guest.token,invite]);assertNoCredentials(guestView,[host.token,guest.token,invite]);
  rejected(await f.request('GET','/api/squads/'+host.code));
@@ -134,7 +135,7 @@ test('concurrent retries buy once and both players observe the resulting invento
  const state=accepted(await f.read(guest)).state;
  assert.equal(state.members[host.id].inventory.coins,before.coins-8);
  assert.equal(state.members[host.id].inventory.materials.lipid,before.materials.lipid+1);
- assert.equal(state.members[guest.id].inventory.coins,40);
+ assert.equal(state.members[guest.id].inventory.coins,100);
  const unchanged=clone(state);rejected(await f.command(host,'buy',{itemId:'nucleus'}));
  assert.deepEqual(accepted(await f.read(guest)).state,unchanged);
 });
@@ -149,7 +150,7 @@ test('quests require progress and each player can claim a shared objective once'
  accepted(await f.command(guest,'claim-quest',{questId:'first-hunt'}));
  const state=accepted(await f.read(host)).state;
  for(const player of [host,guest]){
-  const inv=state.members[player.id].inventory;assert.equal(inv.coins,70);assert.equal(inv.materials.protein,2);assert.equal(inv.items.health,1);assert.deepEqual(inv.quests,['first-hunt']);
+  const inv=state.members[player.id].inventory;assert.equal(inv.coins,130);assert.equal(inv.materials.protein,2);assert.equal(inv.items.health,1);assert.deepEqual(inv.quests,['first-hunt']);
  }
  rejected(await f.command(host,'claim-quest',{questId:'first-hunt'}));
  assert.deepEqual(accepted(await f.read(guest)).state,state);
@@ -179,6 +180,7 @@ test('failed skills consume mana, provide a membrane shield and remain off coold
  const m=failed.members[host.id];assert.equal(m.atp,200-skill.cost+12);assert.equal(m.shield,true);assert.equal(m.skillCooldowns[skill.id]??0,0);assert.equal(failed.battle.enemies[0].hp,1000);
  const observed=accepted(await f.read(guest)).state;assert.equal(observed.members[host.id].shield,true);assert.equal(observed.members[host.id].atp,m.atp);
  const again=await arrangeTurn(f,host),nextQuestion=await quiz(f,host,again);
+ assert.notEqual(nextQuestion.id,question.id,'A failed answer must not leave the same question assigned to the next turn');
  const succeeded=accepted(await f.command(host,'action',movePayload(again,host,nextQuestion,answerFor(nextQuestion)))).state;
  assert.equal(succeeded.battle.enemies[0].hp,1000-skill.power);assert.equal(succeeded.members[host.id].skillCooldowns[skill.id],again.battle.round+skill.cooldown+1);
 });

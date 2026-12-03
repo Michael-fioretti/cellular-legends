@@ -19,6 +19,7 @@ const COMMAND_FIELDS = {
   equip: ['slot', 'gearId'], vote: ['journeyId', 'optionId'],
   'event-answer': ['journeyId', 'quizId', 'answer'], start: [], leave: [],
   action: ['type', 'skillId', 'targetId', 'allyId', 'battleId', 'turnNumber', 'quizId', 'answer', 'itemId'],
+  revive: [],
 };
 
 const clone = value => JSON.parse(JSON.stringify(value));

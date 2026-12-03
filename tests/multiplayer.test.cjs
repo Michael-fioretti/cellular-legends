@@ -173,12 +173,45 @@ test('crafted armor, equipment and rejected payloads keep authoritative state co
 test('failed skills consume mana, provide a membrane shield and remain off cooldown',async t=>{
  const f=await fixture(t),{host,guest}=await pair(f);await startBattle(f,host,guest);
  const state=await arrangeTurn(f,host),question=await quiz(f,host,state),correct=answerFor(question),skill=skillFor(host);
+ rejected(await f.command(host,'action',{...movePayload(state,host,question,correct),awaitingTarget:false}));
  const failed=accepted(await f.command(host,'action',movePayload(state,host,question,(correct+1)%question.options.length))).state;
+ assert.equal(failed.battle.turnNumber,state.battle.turnNumber+1);assert.equal(failed.battle.activePlayerId,guest.id);
  const m=failed.members[host.id];assert.equal(m.atp,200-skill.cost+12);assert.equal(m.shield,true);assert.equal(m.skillCooldowns[skill.id]??0,0);assert.equal(failed.battle.enemies[0].hp,1000);
  const observed=accepted(await f.read(guest)).state;assert.equal(observed.members[host.id].shield,true);assert.equal(observed.members[host.id].atp,m.atp);
  const again=await arrangeTurn(f,host),nextQuestion=await quiz(f,host,again);
  const succeeded=accepted(await f.command(host,'action',movePayload(again,host,nextQuestion,answerFor(nextQuestion)))).state;
  assert.equal(succeeded.battle.enemies[0].hp,1000-skill.power);assert.equal(succeeded.members[host.id].skillCooldowns[skill.id],again.battle.round+skill.cooldown+1);
+});
+
+
+test('a single living enemy can be attacked without choosing a target id',async t=>{
+ const f=await fixture(t),{host,guest}=await pair(f);await startBattle(f,host,guest);
+ const state=await arrangeTurn(f,host),skill=skillFor(host);
+ await f.app.store.update(host.code,record=>{
+  const b=(record.state??record).battle;b.enemies.forEach((enemy,index)=>{if(index>0)enemy.hp=0;});b.enemyHp=b.enemies[0].hp;
+ });
+ const question=await quiz(f,host,state),payload=movePayload(state,host,question,answerFor(question),skill);delete payload.targetId;
+ const result=accepted(await f.command(host,'action',payload)).state;
+ assert.equal(result.battle.enemies.filter(enemy=>enemy.hp>0).length,1);
+ assert.equal(result.battle.enemies[0].hp,1000-skill.power);
+});
+
+test('a defeated squad can buy one server-validated revive per player and retry the stage',async t=>{
+ const f=await fixture(t),{host,guest}=await pair(f);await startBattle(f,host,guest);
+ await f.app.store.update(host.code,record=>{
+  const state=record.state??record;for(const member of Object.values(state.members))member.hp=0;
+  const engine=new sharedRules.SquadEngine(state);engine.nextTurn();engine.publish();
+ });
+ await f.app.store.update(host.code,record=>{(record.state??record).members[guest.id].inventory.coins=10;});
+ const defeated=accepted(await f.read(host)).state;
+ assert.equal(defeated.status,'lobby');assert.equal(defeated.battle.result,'defeat');
+ const unchanged=accepted(await f.read(guest)).state;
+ rejected(await f.command(guest,'revive'));assert.deepEqual(accepted(await f.read(host)).state,unchanged);
+ const revived=accepted(await f.command(host,'revive')).state,member=revived.members[host.id];
+ assert.equal(member.inventory.coins,10);assert.ok(member.hp>=Math.ceil(member.maxHp*.7));assert.ok(member.atp>=Math.ceil(member.maxAtp*.6));
+ const once=clone(revived);rejected(await f.command(host,'revive'));assert.deepEqual(accepted(await f.read(guest)).state,once);
+ accepted(await f.command(host,'ready',{ready:true}));accepted(await f.command(guest,'ready',{ready:true}));
+ const retry=accepted(await f.command(host,'start')).state;assert.equal(retry.status,'battle');assert.equal(retry.stageIndex,defeated.stageIndex);
 });
 
 test('successful skills deal full damage, apply cooldown and reject replayed turns',async t=>{

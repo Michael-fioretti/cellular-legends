@@ -2337,7 +2337,17 @@ class SquadEngine{
    const question=Object.values(QUESTION_DATABASE).flat().find(q=>q.id===route.questions[id].quizId);
    if(payload.quizId!==question?.id||!Number.isInteger(payload.answer)||payload.answer<0||payload.answer>=question.options.length)throw new Error('Ongeldig eventantwoord.');
    route.answers[id]={correct:payload.answer===question.correct,answer:payload.answer};m.questionHistory.push(question.id);m.questionHistory=m.questionHistory.slice(-24);m.isReady=false;this.resolveJourney();
-  }else if(command==='start'){
+  }else if(command==='revive'){
+    const b=s.battle,cost=30;
+    if(s.status!=='lobby'||b?.result!=='defeat'||!m.classKey)throw new Error('Je kunt alleen na een nederlaag reviven.');
+    if(m.reviveBattleId===b.id)throw new Error('Je hebt deze revive al gebruikt voor deze nederlaag.');
+    if(m.inventory.coins<cost)throw new Error('Je hebt 30 munten nodig voor een revive.');
+    m.inventory.coins-=cost;
+    m.hp=Math.max(m.hp,Math.ceil(m.maxHp*.7));
+    m.atp=Math.max(m.atp,Math.ceil(m.maxAtp*.6));
+    m.reviveBattleId=b.id;m.restId=s.restId;m.restChoice='revive';m.isReady=false;
+    b.log.push(m.name+' heeft een revive gekocht voor 30 munten.');
+   }else if(command==='start'){
    if(id!==s.hostId)throw new Error('Alleen de host kan starten.');if(s.status!=='lobby')throw new Error('Het gevecht is al gestart.');
    if(!journeyComplete(s))throw new Error('Iedereen stemt eerst; rond ook het event af.');
    if(Object.values(s.members).some(member=>!member.classKey||!member.isReady))throw new Error('Iedereen, ook de host, moet eerst op Ik ben gereed klikken.');
@@ -2751,7 +2761,11 @@ class SquadEngine{
             document.getElementById(prefix+'-moves').innerHTML=!m?.classKey?'<p class="rest-empty">Kies eerst een klasse.</p>':'<div class="panel-title"><h3>Jouw moves</h3><span>'+HERO_CLASSES[m.classKey].role+'</span></div><div class="rest-moves">'+HERO_CLASSES[m.classKey].skills.map(skill=>'<div class="rest-move '+(m.level<skill.unlock?'move-locked':'')+'"><b>'+skill.name+(skill.target.startsWith('all-')?' <span class="aoe-tag">AOE</span>':'')+'</b><span>'+skill.cost+' ATP · '+(m.level<skill.unlock?'Vanaf level '+skill.unlock:'Vrijgespeeld')+'</span><p>'+skill.desc+'</p></div>').join('')+'</div>';
             document.getElementById(prefix+'-question-settings').innerHTML='<div class="question-settings"><label for="'+prefix+'-question-mode">Jouw vragenniveau</label><select id="'+prefix+'-question-mode" onchange="setQuestionDifficulty(this.value)" '+(disabled||!m?.classKey?'disabled':'')+'>'+Object.entries(QUESTION_MODES).map(([id,label])=>'<option value="'+id+'" '+(m?.questionMode===id?'selected':'')+'>'+label+'</option>').join('')+'</select><p>96 biologievragen. Gemengd wisselt makkelijk, gemiddeld en moeilijk af. Oefentoets bevat extra moeilijke toepassingsvragen. Dit verandert alleen jouw vragen.</p></div>';
             const canRest=s.restId&&m?.classKey&&m.restId!==s.restId&&!disabled;
-            document.getElementById(prefix+'-rest-controls').innerHTML=!s.restId?'<p class="panel-note">Kies je klasse en niveau. Start wanneer iedereen klaar is.</p>':'<div class="rest-recovery"><b>Extra herstel</b><p>25% HP en ATP is al hersteld.</p><div><button onclick="chooseRest(\'health\')" '+(canRest?'':'disabled')+'>+35% HP</button><button onclick="chooseRest(\'energy\')" '+(canRest?'':'disabled')+'>+50% ATP</button></div><span role="status">'+(m?.restId===s.restId?(m.restChoice==='health'?'HP hersteld ✓':'ATP hersteld ✓'):'Kies één extra herstel.')+'</span></div>';
+            const defeat=s.battle?.result==='defeat',revived=defeat&&m?.reviveBattleId===s.battle?.id;
+            const canRevive=defeat&&!!m?.classKey&&!revived&&!disabled&&(m?.inventory?.coins??0)>=30;
+            const reviveControl=defeat?'<div class="rest-recovery"><b>Revive</b><p>Herstel naar 70% HP en 60% ATP. Kost 30 munten.</p>'+(revived?'<span>Revive al gebruikt voor deze nederlaag.</span>':'<button onclick="buyRevive()" '+(canRevive?'':'disabled')+'>Koop revive · 30 munten</button>')+'<small>'+(revived?'':canRevive?'Eenmalig per speler per nederlaag.':'Niet genoeg munten. Reclame-revive is nog niet beschikbaar.')+'</small></div>':'';
+            document.getElementById(prefix+'-rest-controls').innerHTML=!s.restId?'<p class="panel-note">Kies je klasse en niveau. Start wanneer iedereen klaar is.</p>':'<div class="rest-recovery"><b>Extra herstel</b><p>25% HP en ATP is al hersteld.</p><div><button onclick="chooseRest(\'health\')" '+(canRest?'':'disabled')+'>+35% HP</button><button onclick="chooseRest(\'energy\')" '+(canRest?'':'disabled')+'>+50% ATP</button></div><span role="status">'+(m?.restId===s.restId?(m.restChoice==='health'?'HP hersteld ✓':m.restChoice==='revive'?'Revive gebruikt ✓':'ATP hersteld ✓'):'Kies één extra herstel.')+'</span></div>';
+            document.getElementById(prefix+'-rest-controls').innerHTML+=reviveControl;
             const loot=s.battle?.loot;document.getElementById(prefix+'-loot-summary').innerHTML=loot&&Object.values(loot).some(n=>n>0)?'<b>Drops van dit gevecht</b><p>'+Object.entries(loot).filter(([,n])=>n>0).map(([key,n])=>'+'+n+' '+MATERIALS[key].short).join(' · ')+'</p>':'';
             setRestTab(prefix,restTabs[prefix]);if(scroll)scroll.scrollTop=scrollTop;refreshIcons();
         }
@@ -2770,7 +2784,8 @@ class SquadEngine{
                 if(purchaseConfirmed)showPurchaseFeedback(payload.itemId);
             }
         }
-                window.allocateAttribute=key=>campaignCommand('attribute',{key});
+                window.buyRevive=()=>campaignCommand('revive');
+        window.allocateAttribute=key=>campaignCommand('attribute',{key});
         window.chooseRest=choice=>campaignCommand('rest',{choice});
         window.setQuestionDifficulty=questionMode=>campaignCommand('preferences',{questionMode});
         window.craftItem=recipeId=>campaignCommand('craft',{recipeId});
@@ -3025,7 +3040,7 @@ class SquadEngine{
             document.getElementById('battle-enemy-count').textContent=alive.length+' / '+b.enemies.length+' vijanden over';
             const mine=s.status==='battle'&&b.activePlayerId===(isSquadMode?myUserId:'solo');
             document.getElementById('turn-indicator-badge').textContent=s.status!=='battle'?'LONG REST':mine?'JOUW BEURT':'BEURT: '+actorLabel(b.activeActorId);
-            document.getElementById('battle-turn-help').textContent=mine?'Kies een vijand voor je aanval of een teamgenoot voor healing.':s.status==='battle'?actorLabel(b.activeActorId)+' is nu aan de beurt. Iedereen ziet hetzelfde veld.':'Gevecht afgerond · team verzamelt bij de ATP-bron.';
+            document.getElementById('battle-turn-help').textContent=mine?'Kies een actie. Bij meerdere vijanden selecteer je daarna een doelwit; bij één vijand kiest de game automatisch. AOE raakt alle levende vijanden.':s.status==='battle'?actorLabel(b.activeActorId)+' is nu aan de beurt. Iedereen ziet hetzelfde veld.':'Gevecht afgerond · team verzamelt bij de ATP-bron.';
             if(!mine){closeSkillMenu();closeItemMenu();}
             const log=document.getElementById('battle-log');log.innerHTML=b.log.map(msg=>'<div>'+escapeHTML(msg)+'</div>').join('');log.scrollTop=log.scrollHeight;
             syncMemberToGame();renderPersonalCombatHUD(s);renderDamageMeter(s);updateSquadBattleHUD();
@@ -3045,6 +3060,14 @@ class SquadEngine{
         }
         function beginEnemyTargetSelection(action){
             if(!canAct())return;
+            const s=activeCampaign(),alive=s?.battle?.enemies?.filter(enemy=>enemy.hp>0)||[];
+            if(alive.length===1){
+                selectedEnemyId=alive[0].id;
+                gameState.pendingAction={...action,targetId:alive[0].id};
+                document.getElementById('battle-arena-card')?.classList.remove('battle-targeting-enemy');
+                openQuizModal();
+                return;
+            }
             gameState.pendingAction={...action,awaitingTarget:true,targetId:null};
             const arena=document.getElementById('battle-arena-card'),banner=document.getElementById('battle-action-banner');
             arena?.classList.add('battle-targeting-enemy');
@@ -3119,7 +3142,7 @@ class SquadEngine{
         };
         window.openSkillMenu=function(){
             if(!canAct())return;const m=activeMember(),hero=HERO_CLASSES[m.classKey];
-            document.getElementById('skills-list-container').innerHTML='<p class="text-sm text-cyan-200">Kies een move. Bij een aanval op één vijand selecteer je daarna het doelwit. AOE raakt iedereen.</p>'+hero.skills.map(skill=>{
+            document.getElementById('skills-list-container').innerHTML='<p class="text-sm text-cyan-200">Kies een move. Bij meerdere vijanden selecteer je een doelwit; bij één vijand kiest de game automatisch. AOE raakt alle levende vijanden.</p>'+hero.skills.map(skill=>{
                 const locked=m.level<skill.unlock,cooldown=skillCooldownRemaining(m,skill,activeCampaign().battle),disabled=locked||cooldown>0||m.atp<skill.cost;
                 const targetHint=skill.target==='enemy'?' · kies vijand':skill.target==='all-enemies'?' · alle vijanden':skill.target==='ally'?' · kies teamgenoot':skill.target==='all-allies'?' · hele team':' · jezelf';
                 return '<button onclick="selectSkill(\''+skill.id+'\')" '+(disabled?'disabled':'')+' class="skill-choice '+(locked?'move-locked':'')+'"><div><b>'+escapeHTML(skill.name)+(skill.target.startsWith('all-')?' <span class="aoe-tag">AOE</span>':'')+'</b><p>'+escapeHTML(skill.desc)+targetHint+(' Na succes: '+skill.cooldown+' ronde(n) cooldown. Bij falen: ATP kwijt, schild, geen cooldown.')+'</p></div><span>'+skill.cost+' ATP<br>'+(locked?'Level '+skill.unlock:cooldown?'Cooldown: '+cooldown+' ronde(n)':'Beschikbaar')+'</span></button>';
@@ -3200,13 +3223,25 @@ class SquadEngine{
         window.confirmQuizResult = async function() {
             if (!quizAnswered || !gameState.pendingAction || actionBusy) return;
             const correct = quizAnswerIndex === currentQuizData.correct;
-            const payload = {...gameState.pendingAction,quizId:currentQuizData.id,answer:quizAnswerIndex,...quizTurn};
+            const pendingAction=gameState.pendingAction;
+            const battle=activeCampaign()?.battle,battleId=battle?.id,turnNumber=battle?.turnNumber;
+            const actionPayload={};
+            for(const key of ['type','skillId','targetId','allyId','itemId'])if(Object.hasOwn(pendingAction,key))actionPayload[key]=pendingAction[key];
+            const payload = {...actionPayload,quizId:currentQuizData.id,answer:quizAnswerIndex,...(quizTurn||{})};
             gameState.pendingAction = null;
             document.getElementById('quiz-modal').classList.add('hidden');
             const accepted = await commitAction(payload);
             if (accepted) {
                 if (correct) {gameState.streak++;gameState.score+=150;} else gameState.streak=0;
                 updateHeaderHUD();
+            } else {
+                const current=activeCampaign();
+                if(current?.status==='battle'&&current.battle?.id===battleId&&current.battle?.turnNumber===turnNumber){
+                    gameState.pendingAction=pendingAction;
+                    document.getElementById('quiz-modal').classList.remove('hidden');
+                    document.getElementById('quiz-continue-btn').disabled=false;
+                    enableBattleActions(false);
+                }
             }
         };
         function updateHeroHUD() {

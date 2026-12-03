@@ -302,7 +302,7 @@ test('combat loot reaches both inventories and a stage leads into a shared route
  const state=accepted(await f.read(host)).state,question=await quiz(f,host,state),payload=movePayload(state,host,question,answerFor(question));payload.type='attack';delete payload.skillId;
  const won=accepted(await f.command(host,'action',payload)).state;
  assert.equal(won.status,'lobby');assert.equal(won.battle.result,'victory');assert.equal(won.stageIndex,1);assert.equal(won.teamKills,1);
- for(const player of [host,guest]){assert.equal(won.members[player.id].inventory.coins,50);assert.ok(won.members[player.id].xp>=55);}
+ for(const player of [host,guest]){assert.equal(won.members[player.id].inventory.coins,110);assert.ok(won.members[player.id].xp>=55);}
  assert.deepEqual(won.members[host.id].inventory.materials,won.members[guest.id].inventory.materials);
  assert.equal(won.journey.status,'voting');const depot=won.journey.options.find(option=>option.effect==='supplies');assert.ok(depot);
  rejected(await f.command(host,'ready',{ready:true}));

@@ -1509,7 +1509,7 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
         const SITE_ORIGIN = location.origin;
         const MULTIPLAYER_ORIGIN = location.origin;
         let myUserId=null,myPlayerName='Cel-Strijder',currentSquadData=null,isSquadMode=false,network=null,connecting=false;
-        let actionBusy=false,quizAnswered=false,quizTurn=null,battleSession=0,soloEnemyTimer=null,soloUnlockedLevel=1,lastResult=null;
+        let actionBusy=false,quizAnswered=false,quizSubmitting=false,quizTurn=null,battleSession=0,soloEnemyTimer=null,soloUnlockedLevel=1,lastResult=null;
         let readyRequestPending=false,invitationBusy=false,pendingInvitation=null;
         const clone=value=>JSON.parse(JSON.stringify(value));
         const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3248,8 +3248,12 @@ class SquadEngine{
         window.submitQuizAnswer = function(selectedIdx) {
             if (!currentQuizData || quizAnswered || !Number.isInteger(selectedIdx) || selectedIdx < -1 || selectedIdx >= currentQuizData.options.length) return;
             clearInterval(quizTimerInterval);
+            quizTimerInterval = null;
             quizAnswered = true;
+            quizSubmitting = false;
             quizAnswerIndex = selectedIdx;
+            const timerText = document.getElementById('quiz-timer-text');
+            if (timerText) timerText.textContent = 'Antwoord vastgelegd';
             document.querySelectorAll('#quiz-options-container button').forEach(btn => btn.disabled = true);
             const correct = selectedIdx === currentQuizData.correct;
             const title = document.getElementById('quiz-feedback-title');
@@ -3262,38 +3266,65 @@ class SquadEngine{
             document.getElementById('quiz-continue-btn').disabled = false;
         };
         window.confirmQuizResult = async function() {
-            if (!quizAnswered || !gameState.pendingAction || actionBusy) return;
+            if (!quizAnswered || !gameState.pendingAction || actionBusy || quizSubmitting || !currentQuizData) return;
             const currentBattle=activeCampaign()?.battle;
             if(quizTurn&&(quizTurn.battleId!==currentBattle?.id||quizTurn.turnNumber!==currentBattle?.turnNumber)){
                 resetBattleInteraction();
                 showNotification('Deze beurt is inmiddels voorbij. De game is bijgewerkt.','warning');
                 return;
             }
-            const correct = quizAnswerIndex === currentQuizData.correct;
-            const pendingAction=gameState.pendingAction;
-            const battle=currentBattle,battleId=battle?.id,turnNumber=battle?.turnNumber;
-            const actionPayload={};
-            for(const key of ['type','skillId','targetId','allyId','itemId'])if(Object.hasOwn(pendingAction,key))actionPayload[key]=pendingAction[key];
-            const payload = {...actionPayload,quizId:currentQuizData.id,answer:quizAnswerIndex,...(quizTurn||{})};
-            gameState.pendingAction = null;
-            document.getElementById('quiz-modal').classList.add('hidden');
-            const accepted = await commitAction(payload);
-            if (accepted) {
-                if (correct) {gameState.streak++;gameState.score+=150;} else gameState.streak=0;
-                updateHeaderHUD();
-            } else {
+            quizSubmitting=true;
+            const continueButton=document.getElementById('quiz-continue-btn');
+            const continueLabel=continueButton?.querySelector('span');
+            if(continueButton)continueButton.disabled=true;
+            if(continueLabel)continueLabel.textContent='Aanval wordt uitgevoerd…';
+            try {
+                const correct = quizAnswerIndex === currentQuizData.correct;
+                const pendingAction=gameState.pendingAction;
+                const battle=currentBattle,battleId=battle?.id,turnNumber=battle?.turnNumber;
+                const actionPayload={};
+                for(const key of ['type','skillId','targetId','allyId','itemId'])if(Object.hasOwn(pendingAction,key))actionPayload[key]=pendingAction[key];
+                const payload = {...actionPayload,quizId:currentQuizData.id,answer:quizAnswerIndex,...(quizTurn||{})};
+                gameState.pendingAction = null;
+                document.getElementById('quiz-modal').classList.add('hidden');
+                const accepted = await commitAction(payload);
+                if (accepted) {
+                    if (correct) {gameState.streak++;gameState.score+=150;} else gameState.streak=0;
+                    updateHeaderHUD();
+                    quizTurn=null;currentQuizData=null;quizAnswered=false;quizAnswerIndex=-1;
+                } else {
+                    const current=activeCampaign();
+                    if(current?.status==='battle'&&current.battle?.id===battleId&&current.battle?.turnNumber===turnNumber&&!network?.unreachable){
+                        gameState.pendingAction=pendingAction;
+                        document.getElementById('quiz-modal').classList.remove('hidden');
+                        document.getElementById('quiz-feedback-box').classList.remove('hidden');
+                        enableBattleActions(false);
+                    }else{
+                        gameState.pendingAction=null;
+                        quizTurn=null;currentQuizData=null;quizAnswered=false;quizAnswerIndex=-1;
+                        clearInterval(quizTimerInterval);quizTimerInterval=null;
+                        document.getElementById('quiz-modal').classList.add('hidden');
+                        if(network?.unreachable)showNotification('Verbinding weggevallen. De game werkt de beurt bij zodra de verbinding terug is.','warning');
+                    }
+                }
+            } catch(error) {
+                showNotification(error?.message||'De aanval kon niet worden verwerkt. Probeer het opnieuw.','error');
                 const current=activeCampaign();
-                if(current?.status==='battle'&&current.battle?.id===battleId&&current.battle?.turnNumber===turnNumber&&!network?.unreachable){
-                    gameState.pendingAction=pendingAction;
+                if(current?.status==='battle'&&quizTurn?.battleId===current.battle?.id&&quizTurn?.turnNumber===current.battle?.turnNumber&&gameState.pendingAction){
                     document.getElementById('quiz-modal').classList.remove('hidden');
-                    document.getElementById('quiz-continue-btn').disabled=false;
+                    document.getElementById('quiz-feedback-box').classList.remove('hidden');
                     enableBattleActions(false);
-                }else{
-                    gameState.pendingAction=null;
-                    quizTurn=null;currentQuizData=null;quizAnswered=false;
-                    clearInterval(quizTimerInterval);
+                } else {
+                    gameState.pendingAction=null;quizTurn=null;currentQuizData=null;quizAnswered=false;quizAnswerIndex=-1;
+                    clearInterval(quizTimerInterval);quizTimerInterval=null;
                     document.getElementById('quiz-modal').classList.add('hidden');
-                    if(network?.unreachable)showNotification('Verbinding weggevallen. De game werkt de beurt bij zodra de verbinding terug is.','warning');
+                }
+            } finally {
+                quizSubmitting=false;
+                const modal=document.getElementById('quiz-modal');
+                if(quizAnswered&&modal&&!modal.classList.contains('hidden')){
+                    if(continueButton)continueButton.disabled=false;
+                    if(continueLabel)continueLabel.textContent='Opnieuw proberen';
                 }
             }
         };

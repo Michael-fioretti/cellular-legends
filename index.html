@@ -1333,6 +1333,7 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
                 <button onclick="switchCodexTab('transport')" id="codex-tab-transport" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:bg-slate-800">Transport & Osmose (H2)</button>
                 <button onclick="switchCodexTab('enzymen')" id="codex-tab-enzymen" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:bg-slate-800">Enzymen & Optimum (H2)</button>
                 <button onclick="switchCodexTab('meiose')" id="codex-tab-meiose" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:bg-slate-800">Mitose vs Meiose (H3.3)</button>
+                <button onclick="switchCodexTab('begrippen')" id="codex-tab-begrippen" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:bg-slate-800">Biologische begrippen</button>
             </div>
 
             <div id="codex-content" class="glass-panel p-6 rounded-3xl overflow-y-auto max-h-[500px]">
@@ -1343,11 +1344,11 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
         <section id="screen-rules" class="hidden flex-1 flex-col max-w-3xl mx-auto py-6">
             <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-5 text-base text-slate-300">
                 <h2 class="text-2xl font-extrabold text-white">Zo speel je Cellular Legends</h2>
-                <div><h3 class="font-bold text-cyan-300">Samen op het veld</h3><p>Iedereen ziet alle spelers en vijanden. Kies eerst je aanval en klik daarna op een vijand. AOE-moves raken alle levende vijanden automatisch. Klik op een teamgenoot voor gerichte healing.</p></div>
+                <div><h3 class="font-bold text-cyan-300">Samen op het veld</h3><p>Iedereen ziet alle spelers en vijanden. Kies een aanval en selecteer daarna een doelwit als er meerdere vijanden leven. Bij één vijand kiest de game automatisch. AOE-moves raken alle levende vijanden. Klik op een teamgenoot voor gerichte healing.</p></div>
                 <div><h3 class="font-bold text-amber-300">Initiative bepaalt de beurt</h3><p>Iedere speler en vijand gooit bij het begin een d20. De hoogste score begint. Bosses kunnen voordeel of nadeel krijgen. Links zie je de volgorde, de huidige beurt en wie hierna komt. Vijanden spelen automatisch hun eigen beurt. Een spelersbeurt duurt maximaal 120 seconden.</p></div>
                 <div><h3 class="font-bold text-purple-300">Levels en nieuwe moves</h3><p>Verslagen vijanden en gehaalde stages geven iedereen dezelfde team-XP. Elke level-up geeft twee attribute points. Nieuwe moves komen vrij op level 2, 3 en 5. Verbeter Vitaliteit, Kracht, Katalyse en Energie in de rustpauze.</p></div>
-                <div><h3 class="font-bold text-emerald-300">Jouw eigen vragenniveau</h3><p>Kies makkelijk, gemiddeld, moeilijk, gemengd of oefentoets. Dit geldt voor al jouw aanvalsvragen. Je hebt respectievelijk 30, 45, 60 of 90 seconden per vraag. Een fout antwoord kost je actie. Na een vraag zie je de uitleg. Je vragen en antwoordposities wisselen.</p></div>
-                <div><h3 class="font-bold text-cyan-300">Long rest bij de ATP-bron</h3><p>Er zijn vijf kleine gevechten vóór elke boss, met meer vijanden voor een grotere party. Na elk gevecht herstelt 25% HP en ATP. Kies extra HP of ATP, verdeel punten en bekijk nieuwe moves. In een squad moet iedereen opnieuw gereed zijn. Alleen de host start. Vertrekt de host, dan sluit de squad.</p></div>
+                <div><h3 class="font-bold text-emerald-300">Jouw eigen vragenniveau</h3><p>Kies makkelijk, gemiddeld, moeilijk, gemengd of oefentoets. Dit bepaalt de moeilijkheid, niet de tijd: iedere vraag heeft 15 seconden. De server controleert deze deadline ook in multiplayer. Een fout antwoord of time-out kost ATP en laat de gekozen move mislukken; je krijgt wel Membraan Schild tegen de eerstvolgende vijandelijke aanval. Na je antwoord zie je de uitleg. Vragen en antwoordposities wisselen.</p></div>
+                <div><h3 class="font-bold text-cyan-300">Long rest bij de ATP-bron</h3><p>Er zijn vijf kleine gevechten vóór elke boss, met meer vijanden voor een grotere party. Na elk gevecht herstelt 25% HP en ATP. Kies extra HP of ATP, verdeel punten en bekijk nieuwe moves. In een squad moet iedereen opnieuw gereed zijn. Alleen de host start. Vertrekt de host, dan gaat de hostrol over naar een overgebleven speler.</p></div>
                 <div><h3 class="font-bold text-amber-300">Routes, events en crafting</h3><p>Na elk gewonnen gevecht stemt iedereen op één van drie stops. De meeste stemmen winnen; bij gelijkspel wordt geloot. Kies herstel, materialen, onderzoek of een gevecht met meer risico en beloning. Iedereen krijgt eigen drops en munten. Bekijk je Inventory, claim questbeloningen en koop items in de Market. Craft armor, een focus en een energie-item met drie tiers. Rond de route en het event af, en bevestig daarna Gereed.</p></div><button onclick="showScreen(isSquadMode ? 'squad-lobby' : 'menu')" class="px-6 py-3 rounded-xl bg-cyan-500 text-slate-950 font-extrabold">Snap ik!</button>
             </div>
         </section>
@@ -2707,21 +2708,25 @@ class SquadEngine{
         }
                 function marketHTML(m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
+            const preferredSlots=({macrofaag:['armor','charm'],enzym:['focus','charm'],ribosoom:['charm','focus'],chromosoom:['focus','armor']}[m.classKey]||['armor','focus','charm']);
+            const slotNames={armor:'Pantser',focus:'Focus',charm:'ATP-uitrusting'};
+            const className=HERO_CLASSES[m.classKey]?.name||'jouw klasse';
             const sections=[
-                {kind:'gear',title:'Uitrusting',note:'Armor en uitrusting die je personage sterker maken.',icon:'shield'},
+                ...preferredSlots.map((slot,index)=>({kind:'gear',slot,title:slotNames[slot],note:(index===0?'Aanbevolen voor '+className+'. ':'')+'Uitrusting voor deze plek op je personage.',icon:slot==='armor'?'shield':slot==='focus'?'sparkles':'zap',recommended:index===0})),
                 {kind:'material',title:'Materialen',note:'Grondstoffen voor crafting en betere uitrusting.',icon:'layers'},
                 {kind:'item',title:'Verbruiksitems',note:'Herstelitems voor HP en ATP tijdens rustpauzes.',icon:'flask-conical'}
             ];
             const groups=sections.map(section=>{
-                const items=MARKET_STOCK.filter(o=>o.kind===section.kind).map(o=>{
+                const items=MARKET_STOCK.filter(o=>o.kind===section.kind&&(!section.slot||GEAR_RECIPES.some(r=>r.id===o.id&&r.slot===section.slot))).map(o=>{
                     const owned=o.kind==='gear'&&m.inventory.gear.includes(o.id),locked=m.level<(o.level||1),full=o.kind==='material'?m.inventory.materials[o.id]>=999:o.kind==='item'?m.inventory.items[o.id]>=99:false;
                     const art=({lipid:'🫧',protein:'🧬',mineral:'💎',nucleus:'🔬',health:'🧪',energy:'⚡','membrane-1':'🛡️','membrane-2':'🔰','membrane-3':'🧱','enzyme-1':'⚗️','enzyme-2':'🧫','enzyme-3':'🧬','atp-1':'⚡','atp-2':'🔋','atp-3':'💠'}[o.id]||'🧬');
-                    return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div class="market-item-main"><span class="market-item-art" aria-hidden="true">'+art+'</span><div class="market-item-copy"><span class="recipe-type">'+(o.kind==='gear'?'Uitrusting · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem')+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div></div><button onclick="buyMarketItem(\''+o.id+'\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
+                    const label=o.kind==='gear'?(section.recommended?'Aanbevolen · ':'')+'Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem';
+                    return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div class="market-item-main"><span class="market-item-art" aria-hidden="true">'+art+'</span><div class="market-item-copy"><span class="recipe-type">'+label+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div></div><button onclick="buyMarketItem(\\''+o.id+'\\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
                 }).join('');
                 return '<section class="market-section"><div class="inventory-section-heading"><i data-lucide="'+section.icon+'" aria-hidden="true"></i><div><h4>'+section.title+'</h4><small>'+section.note+'</small></div></div><div class="recipe-list">'+items+'</div></section>';
             }).join('');
             const prefix=isSquadMode?'squad':'solo';
-            return '<div class="market-balance-fixed" role="status" aria-live="polite" aria-label="Je huidige muntsaldo"><div class="market-balance"><i data-lucide="coins" aria-hidden="true"></i><div><small>Jouw saldo</small><b>'+m.inventory.coins+' <span>munten</span></b></div></div></div><div class="market-topline"><div><span class="inventory-kicker">TRADE OUTPOST</span><h3>Golgi-market</h3><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze.</p></div></div><button type="button" class="market-inventory-link" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Bekijk je inventory</button>'+groups;
+            return '<div class="market-balance-fixed" role="status" aria-live="polite" aria-label="Je huidige muntsaldo"><div class="market-balance"><i data-lucide="coins" aria-hidden="true"></i><div><small>Jouw saldo</small><b>'+m.inventory.coins+' <span>munten</span></b></div></div></div><div class="market-topline"><div><span class="inventory-kicker">TRADE OUTPOST</span><h3>Golgi-market</h3><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze.</p></div></div><button type="button" class="market-inventory-link" onclick="setRestTab(\\''+prefix+'\\',\\'inventory\\')"><i data-lucide="backpack" aria-hidden="true"></i>Bekijk je inventory</button>'+groups;
         }
         function showPurchaseFeedback(itemId){
             const offer=MARKET_STOCK.find(o=>o.id===itemId);if(!offer)return;
@@ -3423,6 +3428,11 @@ class SquadEngine{
                 {a:'#f43f5e',b:'#4c0519',c:'#ffe4e6'}
             ];
             const p = colors[level-1], spin = kind === 1 ? -12 : kind === 2 ? 14 : 0;
+            const kindDetail = kind===0
+                ? '<g fill="none" stroke="'+p.c+'" stroke-width="3" stroke-linecap="round"><path d="M22 48 Q8 38 14 27 M27 76 Q12 88 17 98 M91 48 Q106 37 101 25 M87 77 Q103 87 98 99"/><circle cx="60" cy="57" r="5" fill="'+p.c+'"/></g>'
+                : kind===1
+                ? '<g fill="'+p.c+'" stroke="'+p.b+'" stroke-width="2"><path d="M60 4 L68 27 L92 17 L81 41 L108 54 L82 65 L95 91 L69 81 L58 108 L48 82 L22 96 L34 68 L9 55 L35 43 L23 18 L49 29Z" opacity=".8"/><circle cx="60" cy="57" r="8"/></g>'
+                : '<g fill="none" stroke="'+p.c+'" stroke-width="3" stroke-linecap="round"><path d="M60 8V24 M60 90V106 M11 57H27 M93 57H109 M25 22L37 34 M83 80L95 92 M95 22L83 34 M37 80L25 92"/><circle cx="60" cy="57" r="29" stroke-dasharray="3 5"/></g>';
             let creature = '';
             if (level === 1) {
                 creature = '<path d="M60 17 C79 13 90 29 87 43 C101 59 84 83 65 86 C47 101 22 84 24 66 C8 51 23 26 43 29Z" fill="url(#' + id + '-body)" stroke="' + p.c + '" stroke-width="3"/>' +
@@ -3451,7 +3461,7 @@ class SquadEngine{
             return '<svg viewBox="0 0 120 120" role="img" aria-label="' + (boss ? 'Boss' : 'Vijand') + ' sprite" xmlns="http://www.w3.org/2000/svg">' +
                 '<defs><radialGradient id="' + id + '-body" cx="35%" cy="25%" r="75%"><stop offset="0" stop-color="' + p.c + '"/><stop offset=".45" stop-color="' + p.a + '"/><stop offset="1" stop-color="' + p.b + '"/></radialGradient><filter id="' + id + '-glow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
                 '<circle cx="60" cy="61" r="' + (boss ? 49 : 43) + '" fill="none" stroke="' + p.a + '" stroke-width="' + (boss ? 4 : 2) + '" stroke-dasharray="' + (boss ? '7 5' : '3 8') + '" opacity=".8"/>' +
-                '<g filter="url(#' + id + '-glow)">' + crown + creature + '</g>' +
+                '<g filter="url(#' + id + '-glow)">' + crown + creature + kindDetail + '</g>' +
                 (boss ? '<circle cx="60" cy="60" r="55" fill="none" stroke="' + p.c + '" stroke-width="2" opacity=".65"/>' : '') +
                 '<g fill="' + p.c + '"><circle cx="13" cy="88" r="3"/><circle cx="103" cy="31" r="2.5"/><circle cx="96" cy="101" r="2"/></g>' +
                 '</svg>';
@@ -3516,7 +3526,7 @@ class SquadEngine{
 
         window.switchCodexTab = function(tabKey) {
             const content = document.getElementById('codex-content');
-            const tabs = ['organellen', 'transport', 'enzymen', 'meiose'];
+            const tabs = ['organellen', 'transport', 'enzymen', 'meiose', 'begrippen'];
 
             tabs.forEach(t => {
                 const btn = document.getElementById(`codex-tab-${t}`);
@@ -3533,7 +3543,7 @@ class SquadEngine{
                 content.innerHTML = `
                     <h3 class="text-lg font-bold text-cyan-400 mb-2">Celorganellen (H2)</h3>
                     <p class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
-                        Organellen zijn de gespecialiseerde organen van een cel. Belangrijke organellen voor Nectar HAVO 4:
+                        Organellen zijn gespecialiseerde celonderdelen. Belangrijke celonderdelen voor Nectar HAVO 4:
                     </p>
                     <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-2">
                         <li><strong>Mitochondriën:</strong> Verbranding van glucose tot ATP.</li>
@@ -3556,8 +3566,10 @@ class SquadEngine{
                 `;
             } else if (tabKey === 'enzymen') {
                 content.innerHTML = '<h3 class="text-lg font-bold text-cyan-400 mb-2">Enzymen & Optimum</h3><p class="text-sm text-slate-300 leading-relaxed">Enzymen versnellen reacties door de activeringsenergie te verlagen. Een substraat past bij het actieve centrum van een enzym. Elk enzym heeft een optimale temperatuur en pH. Bij een te hoge temperatuur verandert de vorm van het enzym: denaturatie. Het substraat past dan niet meer.</p>';
-            } else {
+            } else if (tabKey === 'meiose') {
                 content.innerHTML = '<h3 class="text-lg font-bold text-cyan-400 mb-2">Mitose & Meiose</h3><p class="text-sm text-slate-300 leading-relaxed">Mitose maakt twee dochtercellen met hetzelfde aantal chromosomen, voor groei en herstel. Meiose maakt vier haploïde cellen: het aantal chromosomen wordt gehalveerd. In meiose I gaan homologe chromosomen uit elkaar; in meiose II de zusterchromatiden. Crossing-over zorgt voor nieuwe combinaties van erfelijke informatie.</p>';
+            } else {
+                content.innerHTML = '<h3 class="text-lg font-bold text-cyan-400 mb-2">Biologische begrippen</h3><div class="space-y-3 text-sm text-slate-300 leading-relaxed"><p><strong class="text-cyan-300">Macrofaag:</strong> een type witte bloedcel dat ziekteverwekkers en celresten kan opnemen en afbreken. Het is dus een celtype, geen organel.</p><p><strong class="text-cyan-300">Enzym:</strong> meestal een eiwit dat een chemische reactie versnelt. Een enzym is een biologische katalysator, geen cel of organel.</p><p><strong class="text-cyan-300">Ribosoom:</strong> een celstructuur die eiwitten maakt op basis van de informatie uit mRNA. Het is een organel/complex in de cel.</p><p><strong class="text-cyan-300">Chromosoom:</strong> een structuur van DNA en eiwitten waarin erfelijke informatie is opgeslagen. Het is geen organel zoals een mitochondrium.</p><p class="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3">In Cellular Legends zijn deze vier namen gekozen als RPG-klassen. Ze zijn gameplayrollen die inspiratie halen uit biologie, maar biologisch gezien zijn het niet vier gelijksoortige onderdelen van een cel.</p></div>';
             }
         };
 

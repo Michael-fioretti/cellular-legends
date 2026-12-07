@@ -873,9 +873,10 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 .vitals-wallet-links button,.market-inventory-link{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .55rem;border:1px solid #155e75;border-radius:.55rem;background:#164e63;color:#a5f3fc;font-size:.7rem;font-weight:800;white-space:nowrap}
 .vitals-wallet-links button:hover,.market-inventory-link:hover{background:#0e7490;color:white}
 .vitals-wallet-links svg,.market-inventory-link svg{width:.9rem;height:.9rem}
-.market-topline{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.45rem;padding:.55rem .65rem;border-bottom:1px solid rgba(148,163,184,.2);background:rgba(12,25,42,.96);backdrop-filter:blur(14px)}
+.market-topline{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.45rem;padding:.55rem .65rem;border-bottom:1px solid rgba(148,163,184,.2);background:rgba(12,25,42,.72)}
 .market-topline .panel-note{margin:.2rem 0 0}
-.market-balance{display:flex;align-items:center;gap:.55rem;padding:.65rem .8rem;border:1px solid rgba(217,119,6,.55);border-radius:.75rem;background:linear-gradient(110deg,rgba(120,53,15,.34),rgba(30,41,59,.62));color:#fbbf24;white-space:nowrap}
+.market-balance-fixed{position:fixed;top:max(5.5rem,env(safe-area-inset-top) + 1rem);right:clamp(.65rem,2vw,1.25rem);z-index:80;display:flex;justify-content:flex-end;max-width:calc(100vw - 1.3rem);pointer-events:none}
+.market-balance-fixed .market-balance{pointer-events:auto;display:flex;align-items:center;gap:.55rem;padding:.65rem .8rem;border:1px solid rgba(217,119,6,.62);border-radius:.75rem;background:linear-gradient(110deg,rgba(120,53,15,.94),rgba(15,23,42,.96));color:#fbbf24;white-space:nowrap;box-shadow:0 12px 32px rgba(2,8,23,.45);backdrop-filter:blur(16px)}
 .market-balance>i{width:1.35rem;height:1.35rem}
 .market-balance small,.market-balance b{display:block}
 .market-balance small{color:#cbd5e1;font-size:.65rem}
@@ -2720,7 +2721,7 @@ class SquadEngine{
                 return '<section class="market-section"><div class="inventory-section-heading"><i data-lucide="'+section.icon+'" aria-hidden="true"></i><div><h4>'+section.title+'</h4><small>'+section.note+'</small></div></div><div class="recipe-list">'+items+'</div></section>';
             }).join('');
             const prefix=isSquadMode?'squad':'solo';
-            return '<div class="market-topline"><div><span class="inventory-kicker">TRADE OUTPOST</span><h3>Golgi-market</h3><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze.</p></div><div class="market-balance"><i data-lucide="coins" aria-hidden="true"></i><div><small>Jouw saldo</small><b>'+m.inventory.coins+' <span>munten</span></b></div></div></div><button type="button" class="market-inventory-link" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Bekijk je inventory</button>'+groups;
+            return '<div class="market-balance-fixed" role="status" aria-live="polite" aria-label="Je huidige muntsaldo"><div class="market-balance"><i data-lucide="coins" aria-hidden="true"></i><div><small>Jouw saldo</small><b>'+m.inventory.coins+' <span>munten</span></b></div></div></div><div class="market-topline"><div><span class="inventory-kicker">TRADE OUTPOST</span><h3>Golgi-market</h3><p class="panel-note">Verdien munten met vijanden en quests. Koop hier tijdens elke rustpauze.</p></div></div><button type="button" class="market-inventory-link" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Bekijk je inventory</button>'+groups;
         }
         function showPurchaseFeedback(itemId){
             const offer=MARKET_STOCK.find(o=>o.id===itemId);if(!offer)return;

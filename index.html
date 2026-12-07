@@ -153,7 +153,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
  */
 /*! https://mths.be/cssesc v3.0.0 by @mathias */
 </script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script>/**
  * @license lucide v0.468.0 - ISC
  *
@@ -172,10 +171,10 @@ lucide.createIcons({icons});\``);if(typeof document>"u")throw new Error("`create
         .hidden { display: none; }
         button:disabled { opacity: .4; cursor: not-allowed; }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
         .font-pixel {
-            font-family: 'Press Start 2P', monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
         @keyframes float {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
@@ -874,7 +873,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 .vitals-wallet-links button,.market-inventory-link{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .55rem;border:1px solid #155e75;border-radius:.55rem;background:#164e63;color:#a5f3fc;font-size:.7rem;font-weight:800;white-space:nowrap}
 .vitals-wallet-links button:hover,.market-inventory-link:hover{background:#0e7490;color:white}
 .vitals-wallet-links svg,.market-inventory-link svg{width:.9rem;height:.9rem}
-.market-topline{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.45rem}
+.market-topline{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.45rem;padding:.55rem .65rem;border-bottom:1px solid rgba(148,163,184,.2);background:rgba(12,25,42,.96);backdrop-filter:blur(14px)}
 .market-topline .panel-note{margin:.2rem 0 0}
 .market-balance{display:flex;align-items:center;gap:.55rem;padding:.65rem .8rem;border:1px solid rgba(217,119,6,.55);border-radius:.75rem;background:linear-gradient(110deg,rgba(120,53,15,.34),rgba(30,41,59,.62));color:#fbbf24;white-space:nowrap}
 .market-balance>i{width:1.35rem;height:1.35rem}
@@ -1888,11 +1887,12 @@ function createInitiative(members,enemies){
                 skills: [
                     {id:'crossing_over',name:'Chromosoom Snede',cost:25,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:48,desc:'Een snelle gouden chromosoomsnede op één gekozen vijand.'},
                     {id:'dna_focus',name:'DNA Resonantie',cost:20,cooldown:1,diff:'medium',unlock:2,target:'self',effect:'focus',desc:'Je volgende basisaanval doet 50% meer schade.'},
-                    {id:'reductiedeling',name:'Mitotische Nova',cost:40,cooldown:2,diff:'hard',unlock:3,target:'all-enemies',effect:'damage',power:36,desc:'Een mitotische energienova raakt alle levende vijanden.'},
+                    {id:'reductiedeling',name:'Meiotische Nova',cost:40,cooldown:2,diff:'hard',unlock:3,target:'all-enemies',effect:'damage',power:36,desc:'Een meiotische energienova raakt alle levende vijanden.'},
                     {id:'replicatie_combo',name:'Dubbelhelix Combo',cost:55,cooldown:3,diff:'hard',unlock:5,target:'enemy',effect:'damage',power:100,desc:'Een snelle reeks helixslagen raakt één gekozen vijand meerdere keren.'}
                 ]
             }
         };
+        const QUESTION_TIME_LIMIT_MS = 15000;
         const QUESTION_DATABASE = {
             easy: [
                 {
@@ -2254,7 +2254,7 @@ function performCombatAction(state,id,payload){
   if(m.classKey==='macrofaag'){b.tauntPlayerId=id;b.tauntStarted=b.turnNumber;label+=' Trekt aanvallen naar zich toe.';}
  }else if(payload.type==='item'){
   if(payload.itemId==='glucose'){targets=[targetChange(m,'player',40,'atp',true)];kind='energy';label='Glucose · +'+targets[0].amount+' ATP.';}
-  else if(payload.itemId==='koel_eiwit'){m.temp=37;kind='item';label='Koel-Eiwit · temperatuur hersteld.';}
+  
   else throw new Error('Onbekend item.');
  }else throw new Error('Ongeldige gevechtsactie.');
  if(payload.type==='skill'){const used=hero.skills.find(skill=>skill.id===payload.skillId);label+=' · '+used.cooldown+' ronde(n) cooldown.';}
@@ -3181,7 +3181,7 @@ class SquadEngine{
                 window.executeDefendAction=function(){if(canAct())commitAction({type:'defend'});};
         window.openItemMenu=function(){
             if(!canAct())return;
-            document.getElementById('items-list-container').innerHTML=[{id:'glucose',name:'Glucose (+40 ATP)',desc:'Herstel energie voor je moves.'},{id:'koel_eiwit',name:'Koel-Eiwit (37 °C)',desc:'Herstel de temperatuur.'}].map(item=>'<button onclick="useItem(\''+item.id+'\')" class="skill-choice"><div><b>'+item.name+'</b><p>'+item.desc+'</p></div></button>').join('');document.getElementById('items-modal').classList.remove('hidden');
+            document.getElementById('items-list-container').innerHTML=[{id:'glucose',name:'Glucose (+40 ATP)',desc:'Herstel energie voor je moves.'}].map(item=>'<button onclick="useItem(\''+item.id+'\')" class="skill-choice"><div><b>'+item.name+'</b><p>'+item.desc+'</p></div></button>').join('');document.getElementById('items-modal').classList.remove('hidden');
         };
         window.closeItemMenu=()=>document.getElementById('items-modal').classList.add('hidden');
         window.useItem=function(itemId){if(!canAct())return;closeItemMenu();commitAction({type:'item',itemId});};
@@ -3209,7 +3209,7 @@ class SquadEngine{
             for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
             document.getElementById('quiz-options-container').innerHTML=shuffled.map((option,i)=>'<button onclick="submitQuizAnswer('+option.index+')" class="w-full p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500 hover:bg-slate-800 text-left text-base font-semibold text-slate-200 transition disabled:opacity-60">'+String.fromCharCode(65+i)+'. '+escapeHTML(option.text)+'</button>').join('');
             document.getElementById('quiz-feedback-box').classList.add('hidden');document.getElementById('quiz-continue-btn').disabled=true;document.getElementById('quiz-modal').classList.remove('hidden');enableBattleActions(false);
-            startQuizTimer({easy:30,medium:45,hard:60,exam:90}[difficulty]);
+            startQuizTimer(QUESTION_TIME_LIMIT_MS/1000);
         }
 
         function startQuizTimer(seconds) {

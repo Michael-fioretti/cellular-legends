@@ -65,7 +65,7 @@ gebruiken de Node-server rechtstreeks.
 
 - Iedere speler heeft eigen materialen, armor, focus, energie-items en munten.
   Uitgeruste items zijn zichtbaar en kunnen worden aangetrokken of afgedaan.
-- Een campagne begint met 40 munten. Vijanden geven 10 × regioniveau munten;
+- Een campagne begint met 100 munten. Vijanden geven 10 × regioniveau munten;
   bosses geven 35 × regioniveau. De risicoroute verdubbelt dit.
 - Vier quests geven claimbare munten, materialen en herstelitems. Een beloning
   kan iedere speler maar één keer per campagne claimen.
@@ -87,6 +87,7 @@ Een geslaagde move kost de volledige ATP-prijs, doet het normale effect en
 blokkeert die move gedurende de volgende volledige rondes in de initiative:
 1 ronde bij moves tot 25 ATP, 2 rondes bij moves van 26–40 ATP, 3 rondes bij
 moves boven 40 ATP. Andere moves en basisaanvallen blijven beschikbaar.
+Iedere vraag heeft 15 seconden, ongeacht het gekozen vragenniveau. De multiplayer-server controleert de deadline ook.
 Een fout antwoord of verlopen vraag kost dezelfde ATP-prijs en doet geen
 schade/healing/effect van die move. In plaats daarvan krijgt alleen de speler
 Membraan Schild: de eerstvolgende vijandelijke aanval doet 50% minder schade,
@@ -120,4 +121,4 @@ npm test
 De tests oefenen de daadwerkelijke spelregels en HTTP-API: aankopen, quests,
 crafting, equipment, mana, shields, cooldowns, samenwerken, invites, onbevoegde
 acties, herhaalde requests, opslag en hervatten na een serverherstart.
-Lettertypen worden opgehaald bij Google Fonts; overige spelcode zit in de HTML.
+De game gebruikt lokale systeemlettertypen en vraagt hiervoor geen externe fontserver aan.

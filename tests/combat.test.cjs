@@ -5,7 +5,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),
 const rules=html.slice(html.indexOf('const questionRows='),html.indexOf('        /* GAME STATE */'));
 function setup(classKey='enzym'){
  const c=vm.createContext({crypto:require('node:crypto').webcrypto,localStorage:{setItem(){}}});
- vm.runInContext(rules+';globalThis.api={makeMember,SquadEngine,performCombatAction,skillCooldownRemaining,HERO_CLASSES,QUESTION_DATABASE};',c);
+ vm.runInContext(rules+';globalThis.api={makeMember,SquadEngine,performCombatAction,skillCooldownRemaining,HERO_CLASSES,QUESTION_DATABASE,QUESTION_TIME_LIMIT_MS};',c);
  const a=c.api,m=a.makeMember('solo','Test');m.classKey=classKey;m.level=5;m.maxAtp=m.atp=200;
  const s={code:'SOLO',hostId:'solo',rulesVersion:2,status:'battle',stageIndex:0,members:{solo:m},teamKills:0,teamXp:0,pointsAwarded:0,battle:{id:'battle',level:1,round:1,turnNumber:0,phase:'player',activePlayerId:'solo',activeActorId:'solo',initiative:[],turnQueue:['solo','enemy-0'],turnIndex:0,enemies:[{id:'enemy-0',name:'Enemy',hp:1000,maxHp:1000,damage:20}],log:[],events:[],eventSeq:0}};
  const engine=new a.SquadEngine(s),q=a.QUESTION_DATABASE.easy[0];m.questionMode='easy';
@@ -45,4 +45,22 @@ test('invalid quiz and insufficient ATP have no side effects; engine preserves n
  const {a,m,s,engine,payload}=setup();m.atp=1;assert.throws(()=>a.performCombatAction(s,'solo',payload),/weinig ATP/);assert.equal(m.shield,false);m.atp=200;
  assert.throws(()=>a.performCombatAction(s,'solo',{...payload,quizId:'bad'}),/vraag/);assert.equal(m.atp,200);
  engine.command('solo','action',{...payload,answer:-1,turnNumber:0,battleId:'battle'});assert.equal(m.atp,200-25+12);assert.equal(m.shield,true);
+});
+
+test('all question levels use one fixed 15-second answer limit',()=>{
+ const {a}=setup();
+ assert.equal(a.QUESTION_TIME_LIMIT_MS,15000);
+});
+test('chromosome area attack consistently describes meiosis',()=>{
+ const {a}=setup('chromosoom');
+ const skill=a.HERO_CLASSES.chromosoom.skills.find(move=>move.id==='reductiedeling');
+ assert.ok(skill);
+ assert.equal(skill.name,'Meiotische Nova');
+ assert.match(skill.desc,/meiotisch/i);
+});
+test('the obsolete temperature item is no longer offered as a combat action',()=>{
+ const {a,m,s,payload}=setup();
+ m.temp=39;
+ assert.throws(()=>a.performCombatAction(s,'solo',{...payload,type:'item',itemId:'koel_eiwit'}),/Onbekend item/);
+ assert.equal(m.temp,39);
 });

@@ -313,3 +313,50 @@ test('combat loot reaches both inventories and a stage leads into a shared route
  for(const player of [host,guest])for(const material of ['lipid','protein','mineral'])assert.equal(resolved.members[player.id].inventory.materials[material],won.members[player.id].inventory.materials[material]+3);
  accepted(await f.command(host,'ready',{ready:true}));accepted(await f.command(guest,'ready',{ready:true}));assert.equal(accepted(await f.command(host,'start')).state.stageIndex,1);
 });
+
+test('a whole class can create squads behind one shared proxy',async t=>{
+ const f=await fixture(t),codes=new Set();
+ for(let i=0;i<25;i++){
+  const player=await create(f,'Student '+i);
+  assert.ok(player.code);
+  codes.add(player.code);
+ }
+ assert.equal(codes.size,25);
+});
+test('a tick failure in one squad does not block another squad',async t=>{
+ const f=await fixture(t,{tickIntervalMs:60000});
+ const broken=await pair(f),healthy=await pair(f);
+ await startBattle(f,broken.host,broken.guest);
+ await startBattle(f,healthy.host,healthy.guest);
+ await f.app.store.update(healthy.host.code,record=>{
+  const b=record.state.battle,enemy=b.enemies.find(e=>e.hp>0);
+  b.turnIndex=b.turnQueue.indexOf(enemy.id);
+  b.turnNumber+=1;b.activeActorId=enemy.id;b.activePlayerId=null;b.phase='enemy';b.deadline=Date.now()-1;
+ });
+ const readyTurn=f.app.store.get(healthy.host.code).state.battle.turnNumber;
+ const originalGet=f.app.store.get.bind(f.app.store);
+ let failOnce=true;
+ f.app.store.get=code=>{
+  const record=originalGet(code);
+  if(code===broken.host.code&&failOnce){failOnce=false;record.state.members=null;}
+  return record;
+ };
+ f.app.tick();
+ const after=accepted(await f.read(healthy.host)).state.battle.turnNumber;
+ assert.ok(after>readyTurn,'The healthy squad must advance even when another squad tick fails');
+});
+test('quiz deadlines are 15 seconds, do not reset on reload, and reject late answers',async t=>{
+ let clock=Date.now();
+ const f=await fixture(t,{now:()=>clock,tickIntervalMs:60000});
+ const {host,guest}=await pair(f);await startBattle(f,host,guest);
+ const state=await arrangeTurn(f,host),question=await quiz(f,host,state),skill=skillFor(host);
+ const assignment=f.app.store.get(host.code).quizAssignment;
+ assert.equal(assignment.deadline,clock+sharedRules.QUESTION_TIME_LIMIT_MS);
+ await quiz(f,host,state);
+ assert.equal(f.app.store.get(host.code).quizAssignment.deadline,assignment.deadline,'Reloading a question must not reset its timer');
+ clock+=sharedRules.QUESTION_TIME_LIMIT_MS+1600;
+ rejected(await f.command(host,'action',movePayload(state,host,question,answerFor(question),skill)));
+ const expired=accepted(await f.command(host,'action',movePayload(state,host,question,-1,skill))).state;
+ assert.equal(expired.members[host.id].shield,true);
+ assert.equal(expired.members[host.id].atp,200-skill.cost+12);
+});

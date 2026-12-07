@@ -20,7 +20,7 @@ function loadGameRules({ htmlPath = path.join(__dirname, 'index.html'), now = Da
   const exports = [
     'SquadEngine', 'makeMember', 'chooseQuestion', 'questionDifficulty', 'questionPool',
     'HERO_CLASSES', 'QUESTION_DATABASE', 'QUESTION_MODES', 'GEAR_RECIPES', 'MARKET_STOCK',
-    'CAMPAIGN_QUESTS', 'MATERIALS', 'memberStats', 'skillCooldownRemaining',
+    'CAMPAIGN_QUESTS', 'MATERIALS', 'memberStats', 'skillCooldownRemaining', 'QUESTION_TIME_LIMIT_MS',
   ];
   new vm.Script(html.slice(start, end) + '\n;globalThis.rules = {' + exports.join(',') + '};', {
     filename: 'index.html:shared-game-rules',

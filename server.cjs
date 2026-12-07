@@ -270,9 +270,9 @@ function createGameServer(options = {}) {
     // never trust an arbitrary client-supplied X-Forwarded-For header.
     limit('peer:' + req.socket.remoteAddress, 6000);
     if (req.method === 'POST' && pathname === '/api/squads') {
-      limit('create:' + req.socket.remoteAddress, 20);
       const body = checkedObject(await readBody(req), ['name', 'sessionToken']);
       const name = checkedName(body.name), memberHash = hashToken(checkedToken(body.sessionToken));
+      limit('create:' + memberHash, 20);
       // A lost creation response must not leave a second orphan squad behind.
       const existingCode = createdSquads.get(memberHash);
       if (existingCode) {
@@ -301,9 +301,9 @@ function createGameServer(options = {}) {
     if (!match || !CODE_RE.test(match[1])) throw new ApiError(404, 'Squad niet gevonden.');
     const [, code, operation] = match;
     if (operation === 'join' && req.method === 'POST') {
-      limit('join:' + req.socket.remoteAddress, 60);
       const body = checkedObject(await readBody(req), ['name', 'sessionToken', 'invite']);
       const name = checkedName(body.name), memberHash = hashToken(checkedToken(body.sessionToken));
+      limit('join:' + memberHash, 60);
       const record = fresh(code), session = record.sessions[memberHash];
       if (session && !session.left && Object.hasOwn(record.state.members, session.playerId)) {
         send(res, 200, envelope(record, session.playerId)); return;
@@ -344,7 +344,7 @@ function createGameServer(options = {}) {
       if (!assignment || assignment.battleId !== b.id || assignment.turnNumber !== b.turnNumber || assignment.playerId !== member.playerId) {
         const question = rules.chooseQuestion(record.state.members[member.playerId]);
         assignment = record.quizAssignment = { battleId: b.id, turnNumber: b.turnNumber, playerId: member.playerId,
-          quizId: question.id };
+          quizId: question.id, deadline: now() + rules.QUESTION_TIME_LIMIT_MS };
         store.save(record);
       }
       const question = Object.values(rules.QUESTION_DATABASE).flat().find(q => q.id === assignment.quizId);
@@ -381,6 +381,11 @@ function createGameServer(options = {}) {
         || assignment.turnNumber !== payload.turnNumber || assignment.quizId !== payload.quizId) {
         throw new ApiError(409, 'Open eerst de vraag voor deze beurt.');
       }
+      // A small network grace avoids rejecting an answer submitted just before the
+      // browser countdown ends but received a fraction later by the server.
+      if (Number.isFinite(assignment.deadline) && now() > assignment.deadline + 1500 && payload.answer !== -1) {
+        throw new ApiError(409, 'De antwoordtijd is verstreken. Lever de vraag in als verlopen.');
+      }
     }
     // fresh() and the engine operate on detached data; invalid commands never
     // partially spend mana, coins or materials in the persisted state.
@@ -414,8 +419,26 @@ function createGameServer(options = {}) {
   server.keepAliveTimeout = 5000;
   server.maxHeadersCount = 40;
 
+  function tickActiveSquads() {
+    for (const code of activeCodes) {
+      try { fresh(code); }
+      catch (error) { console.error('Multiplayer-tickfout:', error.code || error.name || 'onbekend'); }
+    }
+    for (const [key, bucket] of buckets) if (bucket.until <= now()) buckets.delete(key);
+    if (now() >= nextPrune) {
+      try {
+        for (const code of store.prune(now() - squadTtlMs)) activeCodes.delete(code);
+        store.prunePrivate(now() - PRIVATE_RETENTION_MS);
+        for (const [memberHash, code] of createdSquads) if (!store.get(code)) createdSquads.delete(memberHash);
+        nextPrune = now() + 60000;
+      } catch (error) {
+        console.error('Opschonen van multiplayer mislukt:', error.code || error.name || 'onbekend');
+      }
+    }
+  }
+
   const app = {
-    server, store, rules,
+    server, store, rules, tick: tickActiveSquads,
     get url() {
       const address = server.address();
       return address && typeof address !== 'string' ? 'http://127.0.0.1:' + address.port : null;
@@ -428,20 +451,7 @@ function createGameServer(options = {}) {
         const onListen = () => { server.off('error', onError); resolve(); };
         server.once('error', onError); server.once('listening', onListen); server.listen(port, host);
       });
-      timer = setInterval(() => {
-        try {
-          for (const code of activeCodes) fresh(code);
-          for (const [key, bucket] of buckets) if (bucket.until <= now()) buckets.delete(key);
-          if (now() >= nextPrune) {
-            for (const code of store.prune(now() - squadTtlMs)) activeCodes.delete(code);
-            store.prunePrivate(now() - PRIVATE_RETENTION_MS);
-            for (const [memberHash, code] of createdSquads) if (!store.get(code)) createdSquads.delete(memberHash);
-            nextPrune = now() + 60000;
-          }
-        } catch (error) {
-          console.error('Opslaan van multiplayer mislukt:', error.code || error.name);
-        }
-      }, options.tickIntervalMs ?? 250);
+      timer = setInterval(tickActiveSquads, options.tickIntervalMs ?? 250);
       timer.unref();
       return app;
     },

@@ -884,6 +884,19 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 .market-inventory-link{margin-bottom:.8rem}
 .market-section{margin-top:.7rem}
 .market-item-card{position:relative;overflow:hidden}
+.market-item-main{display:flex;align-items:center;gap:.7rem;min-width:0;flex:1}
+.market-item-art{display:grid;place-items:center;flex:0 0 2.8rem;width:2.8rem;height:2.8rem;border:1px solid rgba(103,232,249,.25);border-radius:.8rem;background:linear-gradient(145deg,rgba(8,145,178,.18),rgba(30,41,59,.8));font-size:1.35rem;box-shadow:inset 0 0 18px rgba(34,211,238,.08)}
+.market-item-copy{min-width:0}
+.market-item-copy h4{overflow-wrap:anywhere}
+.market-item-copy p{line-height:1.45}
+.campaign-result{display:flex;align-items:center;gap:.8rem;margin:0 0 .8rem;padding:.9rem 1rem;border:1px solid;border-radius:1rem;box-shadow:0 12px 32px rgba(2,8,23,.18)}
+.campaign-result-win{border-color:rgba(52,211,153,.42);background:linear-gradient(110deg,rgba(6,78,59,.36),rgba(15,23,42,.94))}
+.campaign-result-loss{border-color:rgba(251,113,133,.4);background:linear-gradient(110deg,rgba(136,19,55,.28),rgba(15,23,42,.94))}
+.campaign-result-icon{display:grid;place-items:center;flex:0 0 2.7rem;width:2.7rem;height:2.7rem;border:1px solid rgba(255,255,255,.12);border-radius:.85rem;background:rgba(255,255,255,.06);font-size:1.4rem}
+.campaign-result-copy{min-width:0}
+.campaign-result-copy>b{display:block;color:#f8fafc;font-size:.86rem;font-weight:900;letter-spacing:.08em}
+.campaign-result-copy>p{margin:.16rem 0 0;color:#cbd5e1;font-size:.78rem;line-height:1.45}
+.campaign-result-copy>small{display:block;margin-top:.25rem;color:#a7f3d0;font-size:.7rem;font-weight:800;line-height:1.5}
 .market-purchase-success{border-color:#34d399!important;box-shadow:0 0 0 2px rgba(52,211,153,.22),0 0 28px rgba(52,211,153,.18);animation:market-purchase-pop .72s ease}
 .market-purchase-success::after{content:"✓ AANKOOP GELUKT";position:absolute;top:.45rem;right:.55rem;padding:.24rem .45rem;border:1px solid rgba(52,211,153,.55);border-radius:999px;background:rgba(6,78,59,.94);color:#a7f3d0;font-size:.62rem;font-weight:900;letter-spacing:.05em;pointer-events:none;animation:market-purchase-label 1.55s ease both}
 .wallet-purchase-success{animation:wallet-purchase-pulse .9s ease}
@@ -2617,7 +2630,7 @@ class SquadEngine{
                 {name:'Mitochondrial Reactor',sub:'De energiezone',tone:'orange'},
                 {name:'The Nucleus Gate',sub:'De genetische kern',tone:'pink'}
             ];
-            let map='';
+            let map='',resultBanner='';
             for(let region=1;region<=4;region++){
                 const meta=regions[region-1],start=(region-1)*6;
                 const completed=Math.max(0,Math.min(6,s.stageIndex-start));
@@ -2628,7 +2641,14 @@ class SquadEngine{
                 }
                 map+='<div class="campaign-region campaign-region-'+meta.tone+'"><div class="campaign-region-heading"><span class="campaign-region-symbol">'+region+'</span><div><b>'+meta.name+'</b><small>'+meta.sub+'</small></div><strong>'+completed+'/6</strong></div><div class="campaign-region-route">'+nodes+'</div><div class="campaign-region-landscape">'+regionScenerySVG(region)+'</div></div>';
             }
-            return '<div class="campaign-caption"><b>'+(done?'Campagne voltooid':s.battle?.result==='defeat'?'Stage '+(s.stageIndex+1)+' opnieuw':info.region+' · '+(info.isBoss?'Boss':info.title))+'</b><span>'+(done?'24 / 24':(s.stageIndex+1)+' / 24')+' stages · '+s.teamKills+' teamkills</span></div><div class="campaign-map" aria-label="Campagnekaart met vier regio’s en 24 stages">'+map+'</div>';
+            const battle=s.battle;
+            if(battle?.result==='victory'){
+                const loot=Object.entries(battle.loot||{}).filter(([,count])=>count>0).map(([key,count])=>'+'+count+' '+(MATERIALS[key]?.short||key)).join(' · ');
+                resultBanner='<section class="campaign-result campaign-result-win" role="status"><span class="campaign-result-icon" aria-hidden="true">🏆</span><div class="campaign-result-copy"><b>'+(done?'CAMPAGNE VOLTOOID':'STAGE GEHAALD')+'</b><p>'+(done?'Je hebt alle 24 stages voltooid.':'XP, munten en buit zijn aan je inventory toegevoegd.')+'</p>'+(loot?'<small>'+escapeHTML(loot)+'</small>':'')+'</div></section>';
+            }else if(battle?.result==='defeat'){
+                resultBanner='<section class="campaign-result campaign-result-loss" role="status"><span class="campaign-result-icon" aria-hidden="true">🛡️</span><div class="campaign-result-copy"><b>TEAM VERSLAGEN</b><p>Rust uit, koop eventueel een revive en probeer deze stage opnieuw.</p></div></section>';
+            }
+            return resultBanner+'<div class="campaign-caption"><b>'+(done?'Campagne voltooid':s.battle?.result==='defeat'?'Stage '+(s.stageIndex+1)+' opnieuw':info.region+' · '+(info.isBoss?'Boss':info.title))+'</b><span>'+(done?'24 / 24':(s.stageIndex+1)+' / 24')+' stages · '+s.teamKills+' teamkills</span></div><div class="campaign-map" aria-label="Campagnekaart met vier regio’s en 24 stages">'+map+'</div>';
         }
         window.setRestTab=function(prefix,tab){
             if(!REST_TAB_NAMES.includes(tab))return;restTabs[prefix]=tab;
@@ -2694,7 +2714,8 @@ class SquadEngine{
             const groups=sections.map(section=>{
                 const items=MARKET_STOCK.filter(o=>o.kind===section.kind).map(o=>{
                     const owned=o.kind==='gear'&&m.inventory.gear.includes(o.id),locked=m.level<(o.level||1),full=o.kind==='material'?m.inventory.materials[o.id]>=999:o.kind==='item'?m.inventory.items[o.id]>=99:false;
-                    return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div><span class="recipe-type">'+(o.kind==='gear'?'Uitrusting · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem')+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div><button onclick="buyMarketItem(\''+o.id+'\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
+                    const art=({lipid:'🫧',protein:'🧬',mineral:'💎',nucleus:'🔬',health:'🧪',energy:'⚡','membrane-1':'🛡️','membrane-2':'🔰','membrane-3':'🧱','enzyme-1':'⚗️','enzyme-2':'🧫','enzyme-3':'🧬','atp-1':'⚡','atp-2':'🔋','atp-3':'💠'}[o.id]||'🧬');
+                    return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div class="market-item-main"><span class="market-item-art" aria-hidden="true">'+art+'</span><div class="market-item-copy"><span class="recipe-type">'+(o.kind==='gear'?'Uitrusting · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem')+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div></div><button onclick="buyMarketItem(\''+o.id+'\')" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
                 }).join('');
                 return '<section class="market-section"><div class="inventory-section-heading"><i data-lucide="'+section.icon+'" aria-hidden="true"></i><div><h4>'+section.title+'</h4><small>'+section.note+'</small></div></div><div class="recipe-list">'+items+'</div></section>';
             }).join('');

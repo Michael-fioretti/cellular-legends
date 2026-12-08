@@ -1076,7 +1076,7 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
         <section id="screen-menu" class="flex-1 flex flex-col main-menu">
             <div class="menu-title"><span class="eyebrow">Biologie · co-op RPG</span><h2>Cellular Legends</h2><p>Kies je klasse, red de cel en leer terwijl je speelt.</p></div>
             <div class="menu-play"><button onclick="showScreen('squad-setup')" class="menu-primary"><i data-lucide="users"></i><div><b>Speel met vrienden</b><span>Maak een squad of open een invite · 1–4 spelers</span></div></button><button onclick="startSoloMode()" class="menu-secondary"><i data-lucide="user"></i><div><b>Speel solo</b><span>Dezelfde campagne, op jouw tempo</span></div></button></div>
-            <button id="resume-solo" class="hidden menu-resume" onclick="resumeSoloGame()">Verder met je expeditie</button><div class="menu-links"><button onclick="showScreen('codex')"><i data-lucide="book-open"></i>Biologiecodex</button><button onclick="showScreen('rules')"><i data-lucide="help-circle"></i>Spelregels</button></div><p class="menu-hint">24 stages · 4 klassen · route-events · crafting</p>
+            <button id="resume-solo" class="hidden menu-resume" onclick="resumeSoloGame()">Verder met je expeditie</button><div class="menu-links"><button onclick="showScreen('codex')"><i data-lucide="book-open"></i>Biologiecodex</button><button onclick="showScreen('rules')"><i data-lucide="help-circle"></i>Spelregels & mechanics</button><button onclick="startTutorial()"><i data-lucide="graduation-cap"></i>Start tutorial</button></div><p class="menu-hint">24 stages · 4 klassen · route-events · crafting</p>
         </section>
 
         <button id="resume-squad" class="hidden my-3 px-6 py-3 rounded-xl bg-cyan-600 text-white font-bold" onclick="showScreen(currentSquadData?.status === 'battle' ? 'battle' : 'squad-lobby')">Terug naar je Squad</button>
@@ -1344,12 +1344,35 @@ html[data-reduced-motion="true"] .field-actor.actor-attacking,html[data-reduced-
         <section id="screen-rules" class="hidden flex-1 flex-col max-w-3xl mx-auto py-6">
             <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-5 text-base text-slate-300">
                 <h2 class="text-2xl font-extrabold text-white">Zo speel je Cellular Legends</h2>
+                <div><h3 class="font-bold text-cyan-300">Besturing</h3><p>Klik of tik op de knoppen en tabs op het scherm. Kies in combat eerst een move en daarna zo nodig een doelwit. Je hebt geen toetsenbordcombinaties nodig om te bewegen. Voor een stap-voor-stap uitleg kun je in het hoofdmenu de Tutorial starten.</p></div>
                 <div><h3 class="font-bold text-cyan-300">Samen op het veld</h3><p>Iedereen ziet alle spelers en vijanden. Kies een aanval en selecteer daarna een doelwit als er meerdere vijanden leven. Bij één vijand kiest de game automatisch. AOE-moves raken alle levende vijanden. Klik op een teamgenoot voor gerichte healing.</p></div>
                 <div><h3 class="font-bold text-amber-300">Initiative bepaalt de beurt</h3><p>Iedere speler en vijand gooit bij het begin een d20. De hoogste score begint. Bosses kunnen voordeel of nadeel krijgen. Links zie je de volgorde, de huidige beurt en wie hierna komt. Vijanden spelen automatisch hun eigen beurt. Een spelersbeurt duurt maximaal 120 seconden.</p></div>
                 <div><h3 class="font-bold text-purple-300">Levels en nieuwe moves</h3><p>Verslagen vijanden en gehaalde stages geven iedereen dezelfde team-XP. Elke level-up geeft twee attribute points. Nieuwe moves komen vrij op level 2, 3 en 5. Verbeter Vitaliteit, Kracht, Katalyse en Energie in de rustpauze.</p></div>
                 <div><h3 class="font-bold text-emerald-300">Jouw eigen vragenniveau</h3><p>Kies makkelijk, gemiddeld, moeilijk, gemengd of oefentoets. Dit bepaalt de moeilijkheid, niet de tijd: iedere vraag heeft 15 seconden. De server controleert deze deadline ook in multiplayer. Een fout antwoord of time-out kost ATP en laat de gekozen move mislukken; je krijgt wel Membraan Schild tegen de eerstvolgende vijandelijke aanval. Na je antwoord zie je de uitleg. Vragen en antwoordposities wisselen.</p></div>
                 <div><h3 class="font-bold text-cyan-300">Long rest bij de ATP-bron</h3><p>Er zijn vijf kleine gevechten vóór elke boss, met meer vijanden voor een grotere party. Na elk gevecht herstelt 25% HP en ATP. Kies extra HP of ATP, verdeel punten en bekijk nieuwe moves. In een squad moet iedereen opnieuw gereed zijn. Alleen de host start. Vertrekt de host, dan gaat de hostrol over naar een overgebleven speler.</p></div>
                 <div><h3 class="font-bold text-amber-300">Routes, events en crafting</h3><p>Na elk gewonnen gevecht stemt iedereen op één van drie stops. De meeste stemmen winnen; bij gelijkspel wordt geloot. Kies herstel, materialen, onderzoek of een gevecht met meer risico en beloning. Iedereen krijgt eigen drops en munten. Bekijk je Inventory, claim questbeloningen en koop items in de Market. Craft armor, een focus en een energie-item met drie tiers. Rond de route en het event af, en bevestig daarna Gereed.</p></div><button onclick="showScreen(isSquadMode ? 'squad-lobby' : 'menu')" class="px-6 py-3 rounded-xl bg-cyan-500 text-slate-950 font-extrabold">Snap ik!</button>
+            </div>
+        </section>
+
+
+        <section id="screen-tutorial" class="hidden flex-1 flex-col max-w-3xl mx-auto w-full py-6">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-6">
+                <div class="flex items-center justify-between gap-3">
+                    <div><span class="eyebrow text-cyan-300">Begeleide introductie</span><h2 class="text-2xl sm:text-3xl font-extrabold text-white">Tutorial</h2><p class="text-sm text-slate-400 mt-1">Leer de basis van Cellular Legends in 8 korte stappen.</p></div>
+                    <button onclick="showScreen('menu')" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">Afsluiten</button>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="tutorial-progress" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-300" style="width:12.5%"></div></div>
+                <div class="flex items-center justify-between gap-3"><span id="tutorial-step-tag" class="text-xs font-extrabold tracking-widest text-cyan-300">STAP 1 · START</span><span id="tutorial-step-count" class="text-xs text-slate-400">Stap 1 van 8</span></div>
+                <div class="min-h-56 rounded-2xl border border-slate-700 bg-slate-900/70 p-5 sm:p-7 space-y-4">
+                    <h3 id="tutorial-step-title" class="text-xl sm:text-2xl font-bold text-white">Welkom bij Cellular Legends</h3>
+                    <p id="tutorial-step-body" class="text-sm sm:text-base leading-relaxed text-slate-300">Je speelt als een biologische cel in een team.</p>
+                    <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4"><p class="text-xs font-bold uppercase tracking-wide text-cyan-300 mb-1">Handige tip</p><p id="tutorial-step-tip" class="text-sm leading-relaxed text-slate-300">Je kunt de tutorial op ieder moment verlaten.</p></div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <button id="tutorial-back" onclick="changeTutorialStep(-1)" disabled class="px-4 py-3 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm opacity-40">Vorige</button>
+                    <button id="tutorial-next" onclick="changeTutorialStep(1)" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm">Volgende stap</button>
+                </div>
+                <p class="text-xs text-slate-500 text-center">Deze tutorial is apart van je campagne en verandert je opgeslagen voortgang niet.</p>
             </div>
         </section>
 
@@ -3492,7 +3515,7 @@ class SquadEngine{
         /* NAVIGATION & SPRITES */
         window.showScreen = function(screenId) {
             if (!isSquadMode && screenId !== 'battle' && !document.getElementById('screen-battle').classList.contains('hidden')) resetBattleInteraction();
-            const screens = ['menu', 'squad-setup', 'squad-lobby', 'class', 'map', 'battle', 'codex', 'rules'];
+            const screens = ['menu', 'squad-setup', 'squad-lobby', 'class', 'map', 'battle', 'codex', 'rules', 'tutorial'];
             screens.forEach(s => {
                 const el = document.getElementById(`screen-${s}`);
                 if (el) el.classList.add('hidden');
@@ -3511,6 +3534,54 @@ class SquadEngine{
                 button.classList.remove('hidden');
             } else document.getElementById('resume-squad').classList.add('hidden');
         };
+
+        let tutorialStep = 0;
+        const tutorialSteps = [
+            { title: 'Welkom bij Cellular Legends', tag: 'STAP 1 · START', body: 'Je speelt als een biologische cel in een team. Je doel is om gevechten te winnen, stages te voltooien en je team steeds sterker te maken. Deze tutorial verandert niets aan je normale campagne of opgeslagen voortgang.', tip: 'Je kunt de tutorial op ieder moment verlaten en later opnieuw starten.' },
+            { title: 'Besturing en menu’s', tag: 'STAP 2 · BESTURING', body: 'De game gebruikt vooral klikken of tikken. Kies knoppen op het scherm om menu’s te openen, een klasse te kiezen, tabs te wisselen of een actie uit te voeren. Op het slagveld selecteer je eerst een move en daarna – wanneer nodig – een doelwit. Er zijn geen aparte WASD-bewegingsbesturingen nodig.', tip: 'Op telefoon of tablet tik je op dezelfde knoppen; op computer klik je erop.' },
+            { title: 'Kies een klasse', tag: 'STAP 3 · KLASSEN', body: 'Elke klasse heeft een eigen rol en sterke punten. De Macrofaag is de tank en kan aanvallen opvangen. Het Enzym richt zich op sterke aanvallen. Het Ribosoom ondersteunt het team met herstel. Bekijk de klassekaarten in het klassescherm voor de exacte stats en beschikbare moves van alle vier klassen.', tip: 'Kies een rol die past bij hoe je wilt spelen. In een squad kiest iedere speler een unieke klasse.' },
+            { title: 'Beurten en initiative', tag: 'STAP 4 · COMBAT', body: 'Gevechten zijn beurtelings. Aan het begin bepaalt initiative met een d20-worp wie wanneer aan de beurt is. Links in het gevecht zie je de volgorde, de huidige ronde en wie hierna komt. Tijdens jouw beurt kies je een beschikbare actie; vijanden voeren hun eigen beurt automatisch uit.', tip: 'Let op je HP (gezondheid) en ATP (energie voor moves). Je ATP herstelt volgens de spelregels tijdens het gevecht.' },
+            { title: 'Aanvallen en doelwitten', tag: 'STAP 5 · ACTIES', body: 'Kies een aanval of move uit je actiebalk. Bij meerdere levende vijanden klik je daarna op de vijand die je wilt aanvallen. Als er nog maar één vijand leeft, kiest de game die automatisch. AOE-aanvallen raken alle levende vijanden. Voor gerichte healing klik je op de teamgenoot die je wilt herstellen.', tip: 'Moves kosten ATP. Sommige moves hebben na gebruik een cooldown; je kunt in de Moves-weergave zien welke acties beschikbaar zijn.' },
+            { title: 'Bio-vragen', tag: 'STAP 6 · QUIZ', body: 'Bij een move krijg je een biologische vraag. Je hebt 15 seconden om te antwoorden. Na je antwoord verschijnt feedback met uitleg. Klik daarna op “Voer Actie Uit” om de gekozen move af te handelen. Een fout antwoord of time-out laat de move mislukken en activeert het Membraan Schild volgens de spelregels.', tip: 'Je kunt het vragenniveau instellen op makkelijk, gemiddeld, moeilijk, gemengd of oefentoets.' },
+            { title: 'Rustpauzes, upgrades en spullen', tag: 'STAP 7 · VOORBEREIDEN', body: 'Na gevechten kom je bij de ATP-bron voor een rustpauze. Gebruik de tabs voor upgrades, inventory, market, crafting, route, moves en vragen. Verdeel attribute points, bekijk nieuwe moves, gebruik herstelitems en koop of maak uitrusting. Na je voorbereiding bevestig je dat je gereed bent om verder te gaan.', tip: 'Munten en materialen zijn persoonlijk. Bekijk je saldo voordat je iets koopt of craft.' },
+            { title: 'Samen spelen en verdergaan', tag: 'STAP 8 · MULTIPLAYER', body: 'Kies in het hoofdmenu “Speel met vrienden” om een squad te maken of deel te nemen via een uitnodiging. Een squad heeft maximaal vier spelers en iedere speler kiest een andere klasse. De host start de volgende stage zodra iedereen gereed is. Solo kun je je expeditie later hervatten via “Verder met je expeditie”.', tip: 'Je bent klaar om te beginnen. Veel succes met je expeditie!' }
+        ];
+
+        window.startTutorial = function() {
+            tutorialStep = 0;
+            showScreen('tutorial');
+            renderTutorialStep();
+        };
+
+        window.changeTutorialStep = function(direction) {
+            tutorialStep = Math.max(0, Math.min(tutorialSteps.length - 1, tutorialStep + direction));
+            renderTutorialStep();
+        };
+
+        function renderTutorialStep() {
+            const step = tutorialSteps[tutorialStep];
+            const title = document.getElementById('tutorial-step-title');
+            const tag = document.getElementById('tutorial-step-tag');
+            const body = document.getElementById('tutorial-step-body');
+            const tip = document.getElementById('tutorial-step-tip');
+            const count = document.getElementById('tutorial-step-count');
+            const progress = document.getElementById('tutorial-progress');
+            const back = document.getElementById('tutorial-back');
+            const next = document.getElementById('tutorial-next');
+            if (!step || !title || !tag || !body || !tip || !count || !progress || !back || !next) return;
+            title.textContent = step.title;
+            tag.textContent = step.tag;
+            body.textContent = step.body;
+            tip.textContent = step.tip;
+            count.textContent = `Stap ${tutorialStep + 1} van ${tutorialSteps.length}`;
+            progress.style.width = `${((tutorialStep + 1) / tutorialSteps.length) * 100}%`;
+            back.disabled = tutorialStep === 0;
+            back.classList.toggle('opacity-40', tutorialStep === 0);
+            next.textContent = tutorialStep === tutorialSteps.length - 1 ? 'Terug naar hoofdmenu' : 'Volgende stap';
+            next.onclick = tutorialStep === tutorialSteps.length - 1
+                ? () => showScreen('menu')
+                : () => changeTutorialStep(1);
+        }
 
         function renderHeroSprite() {
             const wrapper = document.getElementById('hero-svg-wrapper');

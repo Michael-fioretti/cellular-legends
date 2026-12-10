@@ -3373,6 +3373,7 @@ function campaignSummaryHTML(s){
         }
                 function renderCampaignBattle(s){
             const b=s.battle;if(!b)return;
+            if(b.result&&document.getElementById('screen-battle').classList.contains('hidden')){syncMemberToGame();return;}
             s=battleResultView(s);
             if(gameState.pendingAction&&quizTurn&&(quizTurn.battleId!==b.id||quizTurn.turnNumber!==b.turnNumber||s.status!=='battle'))resetBattleInteraction();
             ensureSpriteTemplates();

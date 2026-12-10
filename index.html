@@ -1137,6 +1137,14 @@ html[data-theme="light"] #personal-combat-hud :is(b,strong,small,.personal-hud-h
 html[data-theme="light"] .battle-top :is([class~="text-cyan-300"],[class~="text-emerald-300"]) {color:#08665d!important}
 html[data-theme="light"] .battle-top [class~="text-rose-300"] {color:#a32240!important}
 </style>
+<style id="cl-progression-preview">
+.cl-boss-phase{display:inline-block;color:#fde68a;background:#34281e;border:1px solid #a16207;border-radius:.5rem;padding:.2rem .45rem;font-size:.7rem;font-weight:700;line-height:1.35;text-shadow:none}
+.cl-boss-phase[data-phase="3"],.cl-boss-phase[data-phase="4"]{color:#fecaca;background:#451a23;border-color:#be123c}
+.cl-learning-progress{font-size:.8rem;margin:.75rem 0 0;padding:.6rem .75rem;border-radius:.6rem;background:#14283a;color:#cde7f5;line-height:1.5}
+html[data-theme="light"] .cl-boss-phase{color:#713f12;background:#fef3c7}
+html[data-theme="light"] .cl-boss-phase[data-phase="3"],html[data-theme="light"] .cl-boss-phase[data-phase="4"]{color:#881337;background:#ffe4e6}
+html[data-theme="light"] .cl-learning-progress{background:#dce9ed;color:#17333d}
+</style>
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2317,8 +2325,24 @@ function refreshMemberStats(m,fill=false,preserveRatio=false){
 }
 function availableSkills(m){return (HERO_CLASSES[m.classKey]?.skills||[]).filter(skill=>m.level>=skill.unlock);}
 function questionPool(mode='mixed'){return mode==='mixed'?[...QUESTION_DATABASE.easy,...QUESTION_DATABASE.medium,...QUESTION_DATABASE.hard]:QUESTION_DATABASE[own(QUESTION_MODES,mode)?mode:'easy'];}
+function bossPhase(enemy){
+ const ratio=enemy.hp/Math.max(1,enemy.maxHp);
+ return ratio<=.25?4:ratio<=.5?3:ratio<=.75?2:1;
+}
+function learningProgress(member){
+ return member.learningProgress??={attempts:0,correct:0,review:{}};
+}
+function recordLearningAnswer(member,question,answer){
+ const progress=learningProgress(member);
+ progress.attempts++;
+ if(answer===question.correct){progress.correct++;delete progress.review[question.id];}
+ else progress.review[question.id]=progress.attempts;
+}
 function chooseQuestion(member){
  const pool=questionPool(member.questionMode),recent=new Set((member.questionHistory||[]).slice(-Math.min(16,pool.length-1)));
+ const progress=member.learningProgress;
+ const review=progress?pool.filter(q=>own(progress.review,q.id)&&progress.attempts-progress.review[q.id]>=3):[];
+ if(review.length&&progress.attempts%3===0)return review.sort((a,b)=>progress.review[a.id]-progress.review[b.id])[0];
  const fresh=pool.filter(q=>!recent.has(q.id)),list=fresh.length?fresh:pool;
  return list[Math.floor(Math.random()*list.length)];
 }
@@ -2380,6 +2404,7 @@ function performCombatAction(state,id,payload){
   const question=questionPool(m.questionMode).find(q=>q.id===payload.quizId);
   if(!question||!Number.isInteger(payload.answer)||payload.answer<-1||payload.answer>=question.options.length)throw new Error('Deze vraag past niet bij jouw ingestelde moeilijkheid.');
   m.questionHistory.push(question.id);m.questionHistory=m.questionHistory.slice(-24);
+  recordLearningAnswer(m,question,payload.answer);
   if(skill)m.atp-=skill.cost;
   if(payload.answer!==question.correct){
    if(skill)m.shield=true;
@@ -2496,7 +2521,7 @@ class SquadEngine{
    if(s.status!=='lobby'||!route||route.status!=='event'||payload.journeyId!==route.id||!route.questions[id]||own(route.answers,id))throw new Error('Deze eventvraag is al afgerond of niet voor jou.');
    const question=Object.values(QUESTION_DATABASE).flat().find(q=>q.id===route.questions[id].quizId);
    if(payload.quizId!==question?.id||!Number.isInteger(payload.answer)||payload.answer<0||payload.answer>=question.options.length)throw new Error('Ongeldig eventantwoord.');
-   route.answers[id]={correct:payload.answer===question.correct,answer:payload.answer};m.questionHistory.push(question.id);m.questionHistory=m.questionHistory.slice(-24);m.isReady=false;this.resolveJourney();
+   route.answers[id]={correct:payload.answer===question.correct,answer:payload.answer};m.questionHistory.push(question.id);m.questionHistory=m.questionHistory.slice(-24);recordLearningAnswer(m,question,payload.answer);m.isReady=false;this.resolveJourney();
   }else if(command==='revive'){
     const b=s.battle,cost=30;
     if(s.status!=='lobby'||b?.result!=='defeat'||!m.classKey)throw new Error('Je kunt alleen na een nederlaag reviven.');
@@ -2511,7 +2536,7 @@ class SquadEngine{
    if(id!==s.hostId)throw new Error('Alleen de host kan starten.');if(s.status!=='lobby')throw new Error('Het gevecht is al gestart.');
    if(!journeyComplete(s))throw new Error('Iedereen stemt eerst; rond ook het event af.');
    if(Object.values(s.members).some(member=>!member.classKey||!member.isReady))throw new Error('Iedereen, ook de host, moet eerst op Ik ben gereed klikken.');
-   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();refreshMemberStats(member,true);}}
+   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
    const partySize=Object.keys(s.members).length,encounter=createEncounter(s.stageIndex,partySize);
    const route=s.journey?.stageIndex===s.stageIndex?s.journey.options.find(o=>o.id===s.journey.winnerId):null;
    if(route?.effect==='danger')for(const enemy of encounter.enemies){enemy.maxHp=enemy.hp=Math.ceil(enemy.hp*1.2);enemy.damage=Math.ceil(enemy.damage*1.15);}
@@ -2563,13 +2588,14 @@ class SquadEngine{
  }
  enemyTurn(){
   const s=this.state,b=s.battle,enemy=b.enemies.find(e=>e.id===b.activeActorId);if(!enemy?.hp){this.nextTurn();return;}
-  const living=Object.values(s.members).filter(m=>m.hp>0),taunted=s.members[b.tauntPlayerId],aoe=enemy.isBoss&&b.round%3===0,recipients=aoe?living:[taunted?.hp>0?taunted:living[Math.floor(Math.random()*living.length)]];
+  const phase=enemy.isBoss?bossPhase(enemy):1;
+  const living=Object.values(s.members).filter(m=>m.hp>0),taunted=s.members[b.tauntPlayerId],aoe=enemy.isBoss&&b.round%(phase>=3?2:3)===0,recipients=aoe?living:[taunted?.hp>0?taunted:living[Math.floor(Math.random()*living.length)]];
   const targets=recipients.filter(Boolean).map(m=>{
-   let damage=enemy.damage+Math.floor(Math.random()*3);if(aoe)damage=Math.ceil(damage*.7);if(m.classKey==='macrofaag')damage=Math.max(1,Math.round(damage*.85));
+   let damage=Math.round(enemy.damage*[1,1.08,1.16,1.25][phase-1])+Math.floor(Math.random()*3);if(aoe)damage=Math.ceil(damage*.7);if(m.classKey==='macrofaag')damage=Math.max(1,Math.round(damage*.85));
    const original=damage;damage=Math.max(1,damage-memberStats(m).armor);
    if(m.shield){damage=Math.floor(damage/2);m.shield=false;}m.battleStats.blocked+=original-damage;return targetChange(m,'player',damage);
   });
-  addEvent(s,enemy,aoe?'aoe':'attack',(aoe?'Bio-Schokgolf → hele team':'Aanval → '+(recipients[0]?.name||'team'))+' · '+targets.reduce((n,t)=>n+t.amount,0)+' schade',targets);this.nextTurn();
+  addEvent(s,enemy,aoe?'aoe':'attack',(enemy.isBoss?'Fase '+phase+' · ':'')+(aoe?'Bio-Schokgolf → hele team':'Aanval → '+(recipients[0]?.name||'team'))+' · '+targets.reduce((n,t)=>n+t.amount,0)+' schade',targets);this.nextTurn();
  }
  tick(now=Date.now()){
   const s=this.state,b=s.battle;if(s.status!=='battle'||!b||b.deadline>now)return false;
@@ -3054,6 +3080,7 @@ class SquadEngine{
             return '<button id="actor-'+escapeHTML(actor.id)+'" type="button" onclick="'+(enemy?'selectEnemyTarget':'selectAllyTarget')+'(\''+escapeHTML(actor.id)+'\')" '+(enemy&&actor.hp<=0?'disabled':'')+' aria-pressed="'+selected+'" aria-label="'+(enemy?'Vijand':'Teamgenoot')+' '+escapeHTML(actor.name)+' kiezen" class="field-actor '+(enemy?'enemy-actor':'player-actor')+' '+(selected?'actor-selected':'')+' '+(active?'actor-current':'')+' '+(!actor.hp?'actor-fallen':'')+'" style="--actor-color:'+color+'">'+
                 (!enemy&&actor.id===me?'<span class="self-label">Jij</span>':'')+
                 '<span class="actor-name">'+escapeHTML(actor.name)+'</span>'+
+                (enemy&&actor.isBoss?'<span class="cl-boss-phase" data-phase="'+bossPhase(actor)+'">Fase '+bossPhase(actor)+' / 4 · '+['Verkenning','Versterkt','Overdrive','Laatste fase'][bossPhase(actor)-1]+'</span>':'')+
                 (enemy?'<div class="enemy-hp-readout"><span>HP</span><b>'+actor.hp+' / '+actor.maxHp+'</b></div><div class="enemy-hp-track" role="progressbar" aria-label="HP van '+escapeHTML(actor.name)+'" aria-valuenow="'+actor.hp+'" aria-valuemin="0" aria-valuemax="'+actor.maxHp+'"><span style="width:'+hpPercent+'%"></span></div>':'<span class="actor-role">'+escapeHTML(HERO_CLASSES[actor.classKey]?.role||'Teamgenoot')+' · Lv. '+actor.level+'</span>')+
                 '<div class="actor-sprite">'+artwork+'</div>'+
                 (!enemy&&(actor.shield||actor.focused)?'<span class="actor-buff">'+(actor.shield?'Schild ':'')+(actor.focused?'Focus':'')+'</span>':'')+
@@ -3092,6 +3119,11 @@ class SquadEngine{
         function renderDamageMeter(s){
             const members=Object.values(s.members),total=members.reduce((n,m)=>n+m.battleStats.damage,0);
             document.getElementById('battle-damage-total').textContent=total+' teamschade';
+            const progress=s.members[isSquadMode?myUserId:'solo']?.learningProgress;
+            const meter=document.getElementById('battle-damage-meter');
+            let learning=document.getElementById('cl-learning-progress');
+            if(!learning){learning=document.createElement('p');learning.id='cl-learning-progress';learning.className='cl-learning-progress';meter.after(learning);}
+            learning.textContent=progress?.attempts?'Biologie · '+progress.correct+' / '+progress.attempts+' goed ('+Math.round(progress.correct/progress.attempts*100)+'%) · '+Object.keys(progress.review).length+' vragen te herhalen':'Biologie · nog geen vragen beantwoord';
             document.getElementById('battle-damage-meter').innerHTML=members.map(m=>'<div class="damage-row"><b>'+escapeHTML(actorLabel(m.id))+'</b><div class="damage-track"><span style="background:'+roleColor(m.classKey)+';width:'+(total?Math.round(m.battleStats.damage/total*100):0)+'%"></span></div><span>'+m.battleStats.damage+' schade · '+m.battleStats.healing+' healing</span></div>').join('');
         }
         function collectBattleEvents(b){

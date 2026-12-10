@@ -14,7 +14,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const PRIVATE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const COMMAND_FIELDS = {
   class: ['classKey'], preferences: ['questionMode'], ready: ['ready'],
-  attribute: ['key', 'count'], rest: ['choice'], buy: ['itemId'],
+  attribute: ['key', 'count'], talent: ['branch'], rest: ['choice'], buy: ['itemId'],
   'use-item': ['itemId'], 'claim-quest': ['questId'], craft: ['recipeId'],
   equip: ['slot', 'gearId'], vote: ['journeyId', 'optionId'],
   'event-answer': ['journeyId', 'quizId', 'answer'], start: [], leave: [],
@@ -60,7 +60,7 @@ function checkedPayload(command, value) {
   for (const [key, entry] of Object.entries(payload)) {
     if (key === 'ready') {
       if (typeof entry !== 'boolean') throw new ApiError(400, 'Ongeldige gereedmelding.');
-    } else if (['count', 'answer', 'turnNumber'].includes(key)) {
+    } else if (['count', 'answer', 'turnNumber', 'branch'].includes(key)) {
       if (!Number.isSafeInteger(entry)) throw new ApiError(400, 'Ongeldig getal.');
     } else if (entry !== null && (typeof entry !== 'string' || entry.length > 100)) {
       throw new ApiError(400, 'Ongeldige actiegegevens.');

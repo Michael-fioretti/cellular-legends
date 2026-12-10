@@ -1145,6 +1145,9 @@ html[data-theme="light"] .cl-boss-phase{color:#713f12;background:#fef3c7}
 html[data-theme="light"] .cl-boss-phase[data-phase="3"],html[data-theme="light"] .cl-boss-phase[data-phase="4"]{color:#881337;background:#ffe4e6}
 html[data-theme="light"] .cl-learning-progress{background:#dce9ed;color:#17333d}
 </style>
+<style id="cl-talent-gear">
+.cl-talent-tree{margin:1rem 0}.cl-talent-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}.cl-talent-branches h4{font-weight:800;margin-bottom:.5rem}.cl-talent-node{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem;border:1px solid #52647a;border-radius:.65rem;background:#1a293a;margin-bottom:.5rem;color:#e3edf6}.cl-talent-node small{display:block;color:#aabed2}.cl-talent-node.is-unlocked{border-color:#26a79b}.cl-talent-node button{border:1px solid #427489;border-radius:.4rem;padding:.35rem .5rem;background:#23485d;color:white;font-size:.75rem}.cl-talent-node button:disabled{opacity:.55}.cl-rarity{font-weight:800}.cl-rarity-1{color:#bac6d3}.cl-rarity-2{color:#93c5fd}.cl-rarity-3{color:#d8b4fe}.cl-rarity-4{color:#fde047}.cl-rarity-5{color:#f9a8d4}html[data-theme="light"] .cl-talent-node{background:#e5edf0;color:#17333d;border-color:#a6c2ca}html[data-theme="light"] .cl-talent-node small{color:#405967}html[data-theme="light"] .cl-rarity-1{color:#475569}html[data-theme="light"] .cl-rarity-2{color:#1d4ed8}html[data-theme="light"] .cl-rarity-3{color:#7e22ce}html[data-theme="light"] .cl-rarity-4{color:#854d0e}html[data-theme="light"] .cl-rarity-5{color:#be185d}
+</style>
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2207,6 +2210,34 @@ const GEAR_RECIPES=[
  {id:'atp-2',slot:'charm',name:'Mitochondriumband',tier:2,level:3,cost:{mineral:6,lipid:4,nucleus:1},bonus:{atp:25,regen:5},description:'+25 max. ATP · +5 extra ATP na jouw beurt'},
  {id:'atp-3',slot:'charm',name:'Reactorhart',tier:3,level:5,cost:{mineral:10,lipid:6,nucleus:2},bonus:{atp:40,regen:8},description:'+40 max. ATP · +8 extra ATP na jouw beurt'}
 ];
+GEAR_RECIPES.push(...[{"id":"membrane-4","slot":"armor","name":"Aegis van de Celkern","tier":4,"level":7,"cost":{"lipid":14,"protein":10,"nucleus":3},"bonus":{"hp":70,"armor":7},"passive":2,"description":"+70 HP · 7 armor · onder halve HP: 2 extra schadevermindering"},{"id":"membrane-5","slot":"armor","name":"Membraan van de Oercel","tier":5,"level":9,"cost":{"lipid":20,"protein":14,"nucleus":5},"bonus":{"hp":90,"armor":9},"passive":4,"description":"+90 HP · 9 armor · onder halve HP: 4 extra schadevermindering"},{"id":"enzyme-4","slot":"focus","name":"Kernkatalysator","tier":4,"level":7,"cost":{"protein":14,"mineral":10,"nucleus":3},"bonus":{"attack":12,"skill":20,"heal":15},"passive":6,"description":"+12 aanval · +20 skillschade · +15 healing · damage-skills +6 tegen bosses"},{"id":"enzyme-5","slot":"focus","name":"Oerhelix Resonator","tier":5,"level":9,"cost":{"protein":20,"mineral":14,"nucleus":5},"bonus":{"attack":15,"skill":25,"heal":19},"passive":10,"description":"+15 aanval · +25 skillschade · +19 healing · damage-skills +10 tegen bosses"},{"id":"atp-4","slot":"charm","name":"Mitochondrium Ster","tier":4,"level":7,"cost":{"mineral":14,"lipid":10,"nucleus":3},"bonus":{"atp":48,"regen":9},"passive":3,"description":"+48 ATP · +9 ATP-regeneratie · +3 ATP na ieder juist combatantwoord"},{"id":"atp-5","slot":"charm","name":"Hart van de Levensbron","tier":5,"level":9,"cost":{"mineral":20,"lipid":14,"nucleus":5},"bonus":{"atp":60,"regen":11},"passive":5,"description":"+60 ATP · +11 ATP-regeneratie · +5 ATP na ieder juist combatantwoord"}]);
+const TALENT_TREES={
+ macrofaag:[{name:'Guardian',nodes:[['Membraanreserve','hp',12],['Celbarrière','armor',2],['Fortificatie','hp',24]]},{name:'Juggernaut',nodes:[['Immuunkracht','attack',4],['Lysosoomkracht','skill',6],['Celram','attack',8]]}],
+ enzym:[{name:'Archmage',nodes:[['Katalysator','skill',5],['Enzymkern','skill',7],['Overdrive','skill',12]]},{name:'Energy Master',nodes:[['ATP-reserve','atp',12],['Recycling','regen',3],['Energieveld','atp',24]]}],
+ ribosoom:[{name:'Lifekeeper',nodes:[['Eiwitweefsel','heal',6],['Herstelbloei','heal',8],['Levensbron','heal',12]]},{name:'Energizer',nodes:[['ATP-reserve','atp',12],['Energieoverdracht','energy',8],['Mitochondriumbloei','energy',14]]}],
+ chromosoom:[{name:'Striker',nodes:[['DNA-kracht','attack',4],['Helixslag','attack',6],['Replicatiekracht','attack',10]]},{name:'Helix Master',nodes:[['Meiotische kracht','skill',5],['DNA-resonantie','skill',7],['Dubbelhelix','skill',12]]}]
+};
+const TALENT_STATS={hp:'max. HP',armor:'armor',attack:'basisaanval',skill:'skillschade',atp:'max. ATP',regen:'ATP per beurt',heal:'healing',energy:'ATP-overdracht'};
+function talentRanks(m){return m.talentTrees?.[m.classKey]||[0,0];}
+function talentBudget(m){return Math.min(4,Math.floor(m.level/2));}
+function talentBonus(m){
+ const bonus={hp:0,atp:0,armor:0,attack:0,skill:0,heal:0,regen:0,energy:0},ranks=talentRanks(m);
+ (TALENT_TREES[m.classKey]||[]).forEach((tree,i)=>tree.nodes.slice(0,ranks[i]).forEach(([,stat,n])=>bonus[stat]+=n));
+ return bonus;
+}
+function unlockTalent(m,branch){
+ if(!TALENT_TREES[m.classKey]||!Number.isInteger(branch)||branch<0||branch>1)throw new Error('Onbekende talenttak.');
+ const ranks=talentRanks(m).slice(),rank=ranks[branch];
+ if(rank>=3)throw new Error('Deze tak is voltooid.');
+ if(m.level<(rank+1)*2||ranks[0]+ranks[1]>=talentBudget(m))throw new Error('Je hebt nog geen talentpunt of het level is te laag.');
+ ranks[branch]++;
+ m.talentTrees??={};m.talentTrees[m.classKey]=ranks;
+}
+function equippedPassive(m,slot){
+ const id=m.equipment?.[slot];
+ return (m.inventory?.gear?.includes(id)&&GEAR_RECIPES.find(r=>r.id===id&&r.slot===slot)?.passive)||0;
+}
+function gearRarity(tier){return ['','Common','Rare','Epic','Legendary','Mythic'][tier]||'Gear';}
 const ROUTE_PLACES=[
  {id:'spring',name:'Mitochondriumbron',type:'Herstel',icon:'heart-pulse',description:'Een rustige stop. Iedereen herstelt extra HP en ATP.',reward:'+20% HP · +35% ATP voor iedereen',effect:'recover'},
  {id:'lab',name:'Onderzoekslab',type:'Biologie-event',icon:'flask-conical',description:'Iedere speler beantwoordt één vraag op het eigen niveau.',reward:'+20 team-XP. Minstens de helft goed: nog +20 XP en +1 attribute point elk.',effect:'quiz'},
@@ -2313,9 +2344,10 @@ function makeMember(id,name,earned=0,xp=0){
  return {id,name:String(name||'Cel-Strijder').trim().slice(0,24),classKey:null,isReady:false,hp:100,maxHp:100,atp:80,maxAtp:80,shield:false,focused:false,ph:7,temp:37,attributes:blankAttributes(),attributePoints:earned,pointsEarned:earned,xp,level:levelForXp(xp),questionMode:'mixed',questionHistory:[],restChoice:null,restId:null,inventory:emptyInventory(),equipment:emptyEquipment(),skillCooldowns:{},battleStats:{damage:0,healing:0,blocked:0}};
 }
 function memberStats(member){
- const hero=HERO_CLASSES[member.classKey],a=member.attributes||blankAttributes(),levelBonus=Math.max(0,(member.level||1)-1),gear=equipmentBonus(member);
+ const hero=HERO_CLASSES[member.classKey],a=member.attributes||blankAttributes(),levelBonus=Math.max(0,(member.level||1)-1),gear=equipmentBonus(member),talent=talentBonus(member);
+ for(const key of Object.keys(gear))gear[key]+=talent[key];
  if(!hero)return {maxHp:100,maxAtp:80,attack:25,skillBonus:0,heal:55,energyRestore:55};
- return {maxHp:hero.hp+a.vitaliteit*hero.affinity.vitaliteit+levelBonus*4+gear.hp,maxAtp:hero.atp+a.energie*hero.affinity.energie+levelBonus*2+gear.atp,attack:hero.baseAttack+a.kracht*hero.affinity.kracht+gear.attack,skillBonus:a.katalyse*hero.affinity.katalyse+gear.skill,heal:55+a.katalyse*(member.classKey==='ribosoom'?6:4)+gear.heal,energyRestore:55+a.katalyse*2,armor:gear.armor,healBonus:gear.heal,regen:gear.regen};
+ return {maxHp:hero.hp+a.vitaliteit*hero.affinity.vitaliteit+levelBonus*4+gear.hp,maxAtp:hero.atp+a.energie*hero.affinity.energie+levelBonus*2+gear.atp,attack:hero.baseAttack+a.kracht*hero.affinity.kracht+gear.attack,skillBonus:a.katalyse*hero.affinity.katalyse+gear.skill,heal:55+a.katalyse*(member.classKey==='ribosoom'?6:4)+gear.heal,energyRestore:55+a.katalyse*2,energyBonus:talent.energy,armor:gear.armor,healBonus:gear.heal,regen:gear.regen};
 }
 function refreshMemberStats(m,fill=false,preserveRatio=false){
  const oldHp=m.maxHp||100,oldAtp=m.maxAtp||80,stats=memberStats(m);
@@ -2414,16 +2446,17 @@ function performCombatAction(state,id,payload){
 
   if(effect==='damage'){
    const damage=skill?skill.power+stats.skillBonus:Math.round(stats.attack*(m.focused?1.5:1));if(!skill)m.focused=false;
-   targets=recipients.map(e=>{const result=targetChange(e,'enemy',damage);m.battleStats.damage+=result.amount;if(!e.hp)killed.push(e);return result;});
+   targets=recipients.map(e=>{const result=targetChange(e,'enemy',damage+(skill&&e.isBoss?equippedPassive(m,'focus'):0));m.battleStats.damage+=result.amount;if(!e.hp)killed.push(e);return result;});
    kind=mode==='all-enemies'?'aoe':'attack';label=(skill?.name||'Basisaanval')+' → '+(kind==='aoe'?'alle vijanden':recipients[0].name)+' · '+targets.reduce((n,t)=>n+t.amount,0)+' schade';
   }else if(effect==='heal'||effect==='energy'){
-   const amount=skill.power+m.attributes.katalyse*(effect==='heal'?6:2)+(effect==='heal'?stats.healBonus:0),resource=effect==='heal'?'hp':'atp';
+   const amount=skill.power+m.attributes.katalyse*(effect==='heal'?6:2)+(effect==='heal'?stats.healBonus:stats.energyBonus),resource=effect==='heal'?'hp':'atp';
    targets=recipients.map(t=>targetChange(t,'player',amount,resource,true));kind=effect;
    if(effect==='heal')m.battleStats.healing+=targets.reduce((n,t)=>n+t.amount,0);
    label=skill.name+' → '+(mode==='all-allies'?'hele team':recipients[0].name)+' · +'+targets.reduce((n,t)=>n+t.amount,0)+' '+resource.toUpperCase();
   }else if(effect==='guard'){
    recipients.forEach(t=>t.shield=true);kind='defend';label=skill.name+' · Het hele team krijgt een schild.';targets=recipients.map(t=>({id:t.id,side:'player',amount:0,resource:'hp',after:t.hp}));
   }else if(effect==='focus'){m.focused=true;kind='defend';label='DNA Focus · Volgende basisaanval +50% schade.';}
+  const refund=equippedPassive(m,'charm');if(refund){const extra=targetChange(m,'player',refund,'atp',true);label+=' · +'+extra.amount+' bonus-ATP';}
   if(skill?.taunt){b.tauntPlayerId=id;b.tauntStarted=b.turnNumber;}
  }else if(payload.type==='defend'){
   m.shield=true;kind='defend';label='Membraan Schild · volgende aanval −50% schade.';
@@ -2489,6 +2522,9 @@ class SquadEngine{
    if(!Number.isInteger(count)||count<1||count>ATTRIBUTE_LIMIT||count>m.attributePoints)throw new Error('Je hebt niet genoeg punten of het aantal is ongeldig.');
    if(m.attributes[payload.key]+count>ATTRIBUTE_LIMIT)throw new Error('Deze eigenschap heeft maximaal '+ATTRIBUTE_LIMIT+' punten.');
    m.attributes[payload.key]+=count;m.attributePoints-=count;refreshMemberStats(m);m.isReady=false;
+   }else if(command==='talent'){
+   if(s.status!=='lobby'||!m.classKey)throw new Error('Verdeel talenten tijdens de rustpauze.');
+   unlockTalent(m,payload.branch);refreshMemberStats(m);m.isReady=false;
   }else if(command==='rest'){
    if(s.status!=='lobby'||!s.restId||!m.classKey)throw new Error('Herstel na een gevecht.');
    if(m.restId===s.restId)throw new Error('Je hebt al extra herstel gekozen.');if(!['health','energy'].includes(payload.choice))throw new Error('Kies HP of ATP.');
@@ -2536,7 +2572,7 @@ class SquadEngine{
    if(id!==s.hostId)throw new Error('Alleen de host kan starten.');if(s.status!=='lobby')throw new Error('Het gevecht is al gestart.');
    if(!journeyComplete(s))throw new Error('Iedereen stemt eerst; rond ook het event af.');
    if(Object.values(s.members).some(member=>!member.classKey||!member.isReady))throw new Error('Iedereen, ook de host, moet eerst op Ik ben gereed klikken.');
-   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
+   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.talentTrees={};member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
    const partySize=Object.keys(s.members).length,encounter=createEncounter(s.stageIndex,partySize);
    const route=s.journey?.stageIndex===s.stageIndex?s.journey.options.find(o=>o.id===s.journey.winnerId):null;
    if(route?.effect==='danger')for(const enemy of encounter.enemies){enemy.maxHp=enemy.hp=Math.ceil(enemy.hp*1.2);enemy.damage=Math.ceil(enemy.damage*1.15);}
@@ -2592,7 +2628,7 @@ class SquadEngine{
   const living=Object.values(s.members).filter(m=>m.hp>0),taunted=s.members[b.tauntPlayerId],aoe=enemy.isBoss&&b.round%(phase>=3?2:3)===0,recipients=aoe?living:[taunted?.hp>0?taunted:living[Math.floor(Math.random()*living.length)]];
   const targets=recipients.filter(Boolean).map(m=>{
    let damage=Math.round(enemy.damage*[1,1.08,1.16,1.25][phase-1])+Math.floor(Math.random()*3);if(aoe)damage=Math.ceil(damage*.7);if(m.classKey==='macrofaag')damage=Math.max(1,Math.round(damage*.85));
-   const original=damage;damage=Math.max(1,damage-memberStats(m).armor);
+   const original=damage;damage=Math.max(1,damage-memberStats(m).armor-(m.hp*2<=m.maxHp?equippedPassive(m,'armor'):0));
    if(m.shield){damage=Math.floor(damage/2);m.shield=false;}m.battleStats.blocked+=original-damage;return targetChange(m,'player',damage);
   });
   addEvent(s,enemy,aoe?'aoe':'attack',(enemy.isBoss?'Fase '+phase+' · ':'')+(aoe?'Bio-Schokgolf → hele team':'Aanval → '+(recipients[0]?.name||'team'))+' · '+targets.reduce((n,t)=>n+t.amount,0)+' schade',targets);this.nextTurn();
@@ -2828,13 +2864,17 @@ class SquadEngine{
             const stats=memberStats(m),hero=HERO_CLASSES[m.classKey],prefix=isSquadMode?'squad':'solo',coins=m.inventory?.coins??0;
             return '<div class="vitals-identity"><b>'+escapeHTML(m.name)+(m.id!=='solo'?' · Jij':'')+'</b><span>'+hero.name+' · Level '+m.level+'</span></div><div class="vitals-bars">'+resourceBarHTML(m.hp,m.maxHp,'hp')+resourceBarHTML(m.atp,m.maxAtp,'atp')+'</div><div class="vitals-stats"><div class="vitals-stat-lines"><span><b>'+stats.attack+'</b> aanval</span><span><b>'+stats.armor+'</b> armor</span><span><b>'+m.attributePoints+'</b> punten</span></div><div class="vitals-wallet"><div class="vitals-wallet-total"><i data-lucide="coins" aria-hidden="true"></i><span><small>Jouw saldo</small><b>'+coins+'</b><small>munten</small></span></div><div class="vitals-wallet-links"><button type="button" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Inventory</button><button type="button" onclick="setRestTab(\''+prefix+'\',\'market\')"><i data-lucide="shopping-bag" aria-hidden="true"></i>Market</button></div></div></div>';
         }
-                function upgradesHTML(m,disabled){
+                function talentTreeHTML(m,disabled){
+            const ranks=talentRanks(m),remaining=talentBudget(m)-ranks[0]-ranks[1];
+            return '<section class="cl-talent-tree"><div class="panel-title"><h3>Skill Tree</h3><span>'+remaining+' talentpunten</span></div><p class="panel-note">Eén talentpunt per twee levels, maximaal vier. Kies je build.</p><div class="cl-talent-branches">'+(TALENT_TREES[m.classKey]||[]).map((branch,i)=>'<div><h4>'+branch.name+'</h4>'+branch.nodes.map(([name,stat,n],j)=>'<div class="cl-talent-node '+(ranks[i]>j?'is-unlocked':'')+'"><div><b>'+name+'</b><small>+'+n+' '+TALENT_STATS[stat]+' · Lv. '+(j+1)*2+'</small></div><button onclick="unlockClassTalent('+i+')" '+(disabled||ranks[i]!==j||remaining<1||m.level<(j+1)*2?'disabled':'')+'>'+(ranks[i]>j?'✓':'Unlock')+'</button></div>').join('')+'</div>').join('')+'</div></section>';
+        }
+        function upgradesHTML(m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
             const hero=HERO_CLASSES[m.classKey],floor=xpForLevel(m.level),next=xpForLevel(m.level+1),progress=m.level>=MAX_PLAYER_LEVEL?100:Math.round((m.xp-floor)/(next-floor)*100);
             return '<div class="panel-title"><h3>Attribute points</h3><span>'+m.attributePoints+' beschikbaar</span></div><div class="xp-caption"><b>Level '+m.level+'</b><span>'+m.xp+' XP · '+(m.level>=MAX_PLAYER_LEVEL?'Maximaal level':(next-m.xp)+' tot level '+(m.level+1))+'</span></div><div class="xp-track"><span style="width:'+progress+'%"></span></div><div class="attribute-grid">'+Object.entries(ATTRIBUTES).map(([key,definition])=>{
                 const value=m.attributes[key],recommended=hero.recommended.includes(key),effect=key==='vitaliteit'?'+'+hero.affinity[key]+' max. HP':key==='kracht'?'+'+hero.affinity[key]+' aanval':key==='energie'?'+'+hero.affinity[key]+' max. ATP':m.classKey==='ribosoom'?'+6 healing':'+'+hero.affinity[key]+' spellschade';
                 return '<div class="attribute-card '+(recommended?'attribute-recommended':'')+'"><div><b>'+definition.name+'</b><span>'+value+' / '+ATTRIBUTE_LIMIT+'</span></div><p>'+effect+' per punt</p><div><small>'+(recommended?'Past bij '+hero.role:'')+'</small><button aria-label="Punt toevoegen aan '+definition.name+'" onclick="allocateAttribute(\''+key+'\')" '+(disabled||m.attributePoints<1||value>=ATTRIBUTE_LIMIT?'disabled':'')+'>+</button></div></div>';
-            }).join('')+'</div><p class="panel-note">Teamkills en stages geven iedereen XP. Elke level-up geeft 2 punten. Nieuwe moves op level 2, 3 en 5.</p>';
+            }).join('')+'</div><p class="panel-note">Teamkills en stages geven iedereen XP. Elke level-up geeft 2 punten. Nieuwe moves op level 2, 3 en 5.</p>'+talentTreeHTML(m,disabled);
         }
         function materialsHTML(materials){return '<div class="material-strip">'+Object.entries(MATERIALS).map(([key,material])=>'<span style="--material-color:'+material.color+'"><b>'+materials[key]+'</b> '+material.short+'</span>').join('')+'</div>';}
         function craftingHTML(m,disabled){
@@ -2843,7 +2883,7 @@ class SquadEngine{
                 const gear=GEAR_RECIPES.find(r=>r.id===m.equipment[slot]);return '<div><span>'+label+'</span><b>'+escapeHTML(gear?.name||'Leeg')+'</b>'+(gear?'<small>'+gear.description+'</small>':'<small>Craft een item hieronder.</small>')+'</div>';
             }).join('')+'</div><div class="recipe-list">'+GEAR_RECIPES.map(recipe=>{
                 const owned=m.inventory.gear.includes(recipe.id),equipped=m.equipment[recipe.slot]===recipe.id,locked=m.level<recipe.level,missing=Object.entries(recipe.cost).some(([key,n])=>m.inventory.materials[key]<n);
-                return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[recipe.slot]+' · Tier '+recipe.tier+' · Lv. '+recipe.level+'</span><h4>'+recipe.name+'</h4><p>'+recipe.description+'</p><div class="recipe-cost">'+Object.entries(recipe.cost).map(([key,n])=>'<span class="'+(m.inventory.materials[key]<n&&!owned?'cost-missing':'')+'">'+n+' '+MATERIALS[key].short+'</span>').join('')+'</div></div><button onclick="'+(owned?'equipItem(\''+recipe.slot+'\',\''+recipe.id+'\')':'craftItem(\''+recipe.id+'\')')+'" '+(disabled||equipped||(!owned&&(locked||missing))?'disabled':'')+'>'+(equipped?'Aan':owned?'Uitrusten':locked?'Level '+recipe.level:missing?'Mist items':'Craft')+'</button></article>';
+                return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[recipe.slot]+' · <span class="cl-rarity cl-rarity-'+recipe.tier+'">'+gearRarity(recipe.tier)+'</span>'+' · Lv. '+recipe.level+'</span><h4>'+recipe.name+'</h4><p>'+recipe.description+'</p><div class="recipe-cost">'+Object.entries(recipe.cost).map(([key,n])=>'<span class="'+(m.inventory.materials[key]<n&&!owned?'cost-missing':'')+'">'+n+' '+MATERIALS[key].short+'</span>').join('')+'</div></div><button onclick="'+(owned?'equipItem(\''+recipe.slot+'\',\''+recipe.id+'\')':'craftItem(\''+recipe.id+'\')')+'" '+(disabled||equipped||(!owned&&(locked||missing))?'disabled':'')+'>'+(equipped?'Aan':owned?'Uitrusten':locked?'Level '+recipe.level:missing?'Mist items':'Craft')+'</button></article>';
             }).join('')+'</div><p class="panel-note">Iedereen krijgt eigen drops. Je houdt materialen en uitrusting tijdens deze campagne. Een nieuw, sterker item wordt automatisch uitgerust.</p>';
         }
         function inventoryHTML(s,m,disabled){
@@ -2856,7 +2896,7 @@ class SquadEngine{
             const gearCards=inv.gear.map(id=>{
                 const r=GEAR_RECIPES.find(item=>item.id===id);if(!r)return '';
                 const equipped=m.equipment?.[r.slot]===id;
-                return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[r.slot]+' · Tier '+r.tier+'</span><h4>'+escapeHTML(r.name)+'</h4><p>'+escapeHTML(r.description)+'</p></div><button onclick="equipItem(\''+r.slot+'\','+(equipped?'null':"'"+id+"'")+')" '+(locked?'disabled':'')+'>'+(equipped?'Afdoen':'Uitrusten')+'</button></article>';
+                return '<article class="recipe-card '+(equipped?'recipe-equipped':'')+'"><div><span class="recipe-type">'+EQUIPMENT_SLOTS[r.slot]+' · <span class="cl-rarity cl-rarity-'+r.tier+'">'+gearRarity(r.tier)+'</span>'+'</span><h4>'+escapeHTML(r.name)+'</h4><p>'+escapeHTML(r.description)+'</p></div><button onclick="equipItem(\''+r.slot+'\','+(equipped?'null':"'"+id+"'")+')" '+(locked?'disabled':'')+'>'+(equipped?'Afdoen':'Uitrusten')+'</button></article>';
             }).join('');
             const consumableCards=MARKET_STOCK.filter(o=>o.kind==='item').map(o=>{
                 const count=inv.items?.[o.id]??0,health=o.id==='health',current=health?m.hp:m.atp,maximum=health?m.maxHp:m.maxAtp;
@@ -2882,7 +2922,8 @@ class SquadEngine{
                 const items=MARKET_STOCK.filter(o=>o.kind===section.kind&&(!section.slot||GEAR_RECIPES.some(r=>r.id===o.id&&r.slot===section.slot))).map(o=>{
                     const owned=o.kind==='gear'&&m.inventory.gear.includes(o.id),locked=m.level<(o.level||1),full=o.kind==='material'?m.inventory.materials[o.id]>=999:o.kind==='item'?m.inventory.items[o.id]>=99:false;
                     const art=({lipid:'🫧',protein:'🧬',mineral:'💎',nucleus:'🔬',health:'🧪',energy:'⚡','membrane-1':'🛡️','membrane-2':'🔰','membrane-3':'🧱','enzyme-1':'⚗️','enzyme-2':'🧫','enzyme-3':'🧬','atp-1':'⚡','atp-2':'🔋','atp-3':'💠'}[o.id]||'🧬');
-                    const label=o.kind==='gear'?(section.recommended?'Aanbevolen · ':'')+'Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem';
+                    const gearTier=GEAR_RECIPES.find(r=>r.id===o.id)?.tier;
+                    const label=o.kind==='gear'?(section.recommended?'Aanbevolen · ':'')+'<span class="cl-rarity cl-rarity-'+gearTier+'">'+gearRarity(gearTier)+'</span> · Lv. '+o.level:o.kind==='material'?'Materiaal':'Verbruiksitem';
                     return '<article class="recipe-card market-item-card" data-market-item="'+escapeHTML(o.id)+'"><div class="market-item-main"><span class="market-item-art" aria-hidden="true">'+art+'</span><div class="market-item-copy"><span class="recipe-type">'+label+'</span><h4>'+escapeHTML(o.name)+'</h4><p>'+escapeHTML(o.description)+'</p></div></div><button onclick="buyMarketItem(&#39;'+o.id+'&#39;)" '+(disabled||owned||locked||full||m.inventory.coins<o.price?'disabled':'')+'>'+(owned?'In bezit':locked?'Level '+o.level:full?'Voorraad vol':o.price+' munten')+'</button></article>';
                 }).join('');
                 return '<section class="market-section"><div class="inventory-section-heading"><i data-lucide="'+section.icon+'" aria-hidden="true"></i><div><h4>'+section.title+'</h4><small>'+section.note+'</small></div></div><div class="recipe-list">'+items+'</div></section>';
@@ -2984,6 +3025,7 @@ class SquadEngine{
         }
                 window.buyRevive=()=>campaignCommand('revive');
         window.allocateAttribute=key=>campaignCommand('attribute',{key});
+        window.unlockClassTalent=branch=>campaignCommand('talent',{branch});
         window.chooseRest=choice=>campaignCommand('rest',{choice});
         window.setQuestionDifficulty=questionMode=>campaignCommand('preferences',{questionMode});
         window.craftItem=recipeId=>campaignCommand('craft',{recipeId});

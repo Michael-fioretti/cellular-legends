@@ -65,7 +65,7 @@ async function startBattle(f,host,guest){
 async function arrangeTurn(f,player,round=1){
  await f.app.store.update(player.code,record=>{
   const s=record.state??record,b=s.battle,players=Object.values(s.members),enemyIds=b.enemies.map(e=>e.id);
-  for(const m of players){m.hp=m.maxHp=1000;m.atp=m.maxAtp=200;m.level=5;}
+  for(const m of players){m.hp=m.maxHp=1000;m.atp=m.maxAtp=8;m.level=5;}
   for(const e of b.enemies){e.hp=e.maxHp=1000;e.damage=20;}
   const ids=[player.id,...players.map(m=>m.id).filter(id=>id!==player.id),...enemyIds];
   b.initiative=ids.map(id=>({id,name:s.members[id]?.name??b.enemies.find(e=>e.id===id).name,side:s.members[id]?'player':'enemy',total:10}));
@@ -178,7 +178,7 @@ test('failed skills consume mana, provide a membrane shield and remain off coold
  rejected(await f.command(host,'action',{...movePayload(state,host,question,correct),awaitingTarget:false}));
  const failed=accepted(await f.command(host,'action',movePayload(state,host,question,(correct+1)%question.options.length))).state;
  assert.equal(failed.battle.turnNumber,state.battle.turnNumber+1);assert.equal(failed.battle.activePlayerId,guest.id);
- const m=failed.members[host.id];assert.equal(m.atp,200-skill.cost+12);assert.equal(m.shield,true);assert.equal(m.skillCooldowns[skill.id]??0,0);assert.equal(failed.battle.enemies[0].hp,1000);
+ const m=failed.members[host.id];assert.equal(m.atp,8-skill.cost);assert.equal(m.shield,true);assert.equal(m.skillCooldowns[skill.id]??0,0);assert.equal(failed.battle.enemies[0].hp,1000);
  const observed=accepted(await f.read(guest)).state;assert.equal(observed.members[host.id].shield,true);assert.equal(observed.members[host.id].atp,m.atp);
  const again=await arrangeTurn(f,host),nextQuestion=await quiz(f,host,again);
  assert.notEqual(nextQuestion.id,question.id,'A failed answer must not leave the same question assigned to the next turn');
@@ -221,7 +221,7 @@ test('successful skills deal full damage, apply cooldown and reject replayed tur
  const f=await fixture(t),{host,guest}=await pair(f);await startBattle(f,host,guest);
  const state=await arrangeTurn(f,host),question=await quiz(f,host,state),skill=skillFor(host),payload=movePayload(state,host,question,answerFor(question));
  const requestId=randomUUID(),result=accepted(await f.command(host,'action',payload,requestId)).state;
- assert.equal(result.members[host.id].atp,200-skill.cost+12);assert.equal(result.battle.enemies[0].hp,1000-skill.power);
+ assert.equal(result.members[host.id].atp,8-skill.cost);assert.equal(result.battle.enemies[0].hp,1000-skill.power);
  assert.equal(result.members[host.id].skillCooldowns[skill.id],state.battle.round+skill.cooldown+1);
  accepted(await f.command(host,'action',payload,requestId));assert.deepEqual(accepted(await f.read(guest)).state,result);
  rejected(await f.command(host,'action',payload));assert.deepEqual(accepted(await f.read(guest)).state,result);
@@ -292,7 +292,7 @@ test('submitting a quiz timeout turns a skill into mana loss and a shield',async
  const state=await arrangeTurn(f,host);
  const assignment=accepted(await f.request('POST','/api/squads/'+host.code+'/quiz',{battleId:state.battle.id,turnNumber:state.battle.turnNumber},host.token));
  const skill=skillFor(host),result=accepted(await f.command(host,'action',movePayload(state,host,assignment.question,-1))).state;
- assert.equal(result.members[host.id].atp,200-skill.cost+12);assert.equal(result.members[host.id].shield,true);assert.equal(result.members[host.id].skillCooldowns[skill.id]??0,0);assert.equal(result.battle.enemies[0].hp,1000);
+ assert.equal(result.members[host.id].atp,8-skill.cost);assert.equal(result.members[host.id].shield,true);assert.equal(result.members[host.id].skillCooldowns[skill.id]??0,0);assert.equal(result.battle.enemies[0].hp,1000);
 });
 
 test('combat loot reaches both inventories and a stage leads into a shared route vote',async t=>{
@@ -358,7 +358,7 @@ test('quiz deadlines are 15 seconds, do not reset on reload, and reject late ans
  rejected(await f.command(host,'action',movePayload(state,host,question,answerFor(question),skill)));
  const expired=accepted(await f.command(host,'action',movePayload(state,host,question,-1,skill))).state;
  assert.equal(expired.members[host.id].shield,true);
- assert.equal(expired.members[host.id].atp,200-skill.cost+12);
+ assert.equal(expired.members[host.id].atp,8-skill.cost);
 });
 
 test('first revive is free and the same defeat cannot be redeemed twice',async t=>{

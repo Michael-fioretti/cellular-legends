@@ -1182,6 +1182,7 @@ html[data-theme="light"] #battle-arena-card[data-body-zone="2"]{background:radia
 html[data-theme="light"] #battle-arena-card[data-body-zone="3"]{background:repeating-linear-gradient(100deg,#b65c4a20 0 18px,transparent 19px 55px),linear-gradient(155deg,#f1ddc6,#cca28f)!important}
 html[data-theme="light"] #battle-arena-card[data-body-zone="4"]{background:radial-gradient(ellipse at 15% 28%,#f43f5e22 0 7%,transparent 8%),linear-gradient(155deg,#f2d5dc,#ca95a6)!important}
 </style>
+<style id="cl-mana-rework">.cl-mana-pips{display:flex;gap:3px;flex-wrap:wrap;margin-top:.3rem}.cl-mana-pips span{flex:1 0 12px;min-width:12px;max-width:28px;height:12px;border:1px solid #41678c;border-radius:4px;background:#1a293e}.cl-mana-pips span.filled{background:linear-gradient(180deg,#7dd3fc,#2563eb);border-color:#93c5fd;box-shadow:0 0 6px #38bdf855}.personal-mana small{font-size:.65rem;opacity:.8}html[data-theme="light"] .cl-mana-pips span{background:#bccbd8;border-color:#7893aa}html[data-theme="light"] .cl-mana-pips span.filled{background:linear-gradient(180deg,#38bdf8,#2563eb);border-color:#2563eb}</style>
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2027,64 +2028,64 @@ function createInitiative(members,enemies){
                 key: 'macrofaag',
                 name: 'De Macrofaag',
                 role: 'Tank'
-                ,baseAttack: 23, affinity: {vitaliteit:15,kracht:3,katalyse:4,energie:10}, recommended: ['vitaliteit','kracht'],
+                ,baseAttack: 23, affinity: {vitaliteit:15,kracht:3,katalyse:4,energie:1}, recommended: ['vitaliteit','kracht'],
                 hp: 160,
-                atp: 80,
+                atp: 8,
                 color: 'cyan',
                 badgeIcon: 'shield',
                 skills: [
-                    {id:'fagocytose',name:'Fagocytose Klem',cost:25,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:35,taunt:true,desc:'35 schade aan je doelwit. Trekt aanvallen naar jou tot je volgende beurt.'},
-                    {id:'lysosoom_bom',name:'Lysosoom Implosie',cost:40,cooldown:2,diff:'hard',unlock:2,target:'all-enemies',effect:'damage',power:30,desc:'Laat een zure lysosoomkern ontploffen en raakt alle levende vijanden.'},
-                    {id:'membraan_bastion',name:'Membraan Bastion',cost:30,cooldown:2,diff:'medium',unlock:3,target:'all-allies',effect:'guard',desc:'Geeft het hele team een schild: halveert de volgende aanval.'},
-                    {id:'immuun_charge',name:'Immuun Ram',cost:50,cooldown:3,diff:'hard',unlock:5,target:'enemy',effect:'damage',power:85,taunt:true,desc:'Storm op één gekozen vijand af met een zware celram en trek aanvallen naar jou.'}
+                    {id:'fagocytose',name:'Fagocytose Klem',cost:2,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:35,taunt:true,desc:'35 schade aan je doelwit. Trekt aanvallen naar jou tot je volgende beurt.'},
+                    {id:'lysosoom_bom',name:'Lysosoom Implosie',cost:3,cooldown:2,diff:'hard',unlock:2,target:'all-enemies',effect:'damage',power:30,desc:'Laat een zure lysosoomkern ontploffen en raakt alle levende vijanden.'},
+                    {id:'membraan_bastion',name:'Membraan Bastion',cost:2,cooldown:2,diff:'medium',unlock:3,target:'all-allies',effect:'guard',desc:'Geeft het hele team een schild: halveert de volgende aanval.'},
+                    {id:'immuun_charge',name:'Immuun Ram',cost:4,cooldown:3,diff:'hard',unlock:5,target:'enemy',effect:'damage',power:85,taunt:true,desc:'Storm op één gekozen vijand af met een zware celram en trek aanvallen naar jou.'}
                 ]
             },
             enzym: {
                 key: 'enzym',
                 name: 'Het Enzym',
                 role: 'Mage'
-                ,baseAttack: 22, affinity: {vitaliteit:10,kracht:2,katalyse:6,energie:15}, recommended: ['katalyse','energie'],
+                ,baseAttack: 22, affinity: {vitaliteit:10,kracht:2,katalyse:6,energie:1}, recommended: ['katalyse','energie'],
                 hp: 90,
-                atp: 120,
+                atp: 10,
                 color: 'purple',
                 badgeIcon: 'zap',
                 skills: [
-                    {id:'katalyse',name:'Katalyse Snede',cost:25,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:45,desc:'Een snelle paarse katalysesnede op één gekozen vijand.'},
-                    {id:'enzym_golf',name:'Leukocyt Slam',cost:40,cooldown:2,diff:'medium',unlock:2,target:'all-enemies',effect:'damage',power:28,desc:'Summoneert een enorme witte bloedcel die op alle vijanden neerslaat en weer verdwijnt.'},
-                    {id:'substraat_overdrive',name:'Substraat Impact',cost:50,cooldown:3,diff:'hard',unlock:3,target:'enemy',effect:'damage',power:80,desc:'Laad een zware enzymkern op en laat die op één gekozen vijand inslaan.'},
-                    {id:'kettingreactie',name:'Enzymstorm',cost:65,cooldown:3,diff:'hard',unlock:5,target:'all-enemies',effect:'damage',power:48,desc:'Laat een storm van enzymflitsen op alle levende vijanden neerkomen.'}
+                    {id:'katalyse',name:'Katalyse Snede',cost:2,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:45,desc:'Een snelle paarse katalysesnede op één gekozen vijand.'},
+                    {id:'enzym_golf',name:'Leukocyt Slam',cost:3,cooldown:2,diff:'medium',unlock:2,target:'all-enemies',effect:'damage',power:28,desc:'Summoneert een enorme witte bloedcel die op alle vijanden neerslaat en weer verdwijnt.'},
+                    {id:'substraat_overdrive',name:'Substraat Impact',cost:3,cooldown:3,diff:'hard',unlock:3,target:'enemy',effect:'damage',power:80,desc:'Laad een zware enzymkern op en laat die op één gekozen vijand inslaan.'},
+                    {id:'kettingreactie',name:'Enzymstorm',cost:4,cooldown:3,diff:'hard',unlock:5,target:'all-enemies',effect:'damage',power:48,desc:'Laat een storm van enzymflitsen op alle levende vijanden neerkomen.'}
                 ]
             },
             ribosoom: {
                 key: 'ribosoom',
                 name: 'Het Ribosoom',
                 role: 'Healer'
-                ,baseAttack: 22, affinity: {vitaliteit:10,kracht:2,katalyse:6,energie:15}, recommended: ['katalyse','energie'],
+                ,baseAttack: 22, affinity: {vitaliteit:10,kracht:2,katalyse:6,energie:1}, recommended: ['katalyse','energie'],
                 hp: 110,
-                atp: 140,
+                atp: 8,
                 color: 'emerald',
                 badgeIcon: 'heart-pulse',
                 skills: [
-                    {id:'eiwit_synthese',name:'Eiwitweefsel',cost:25,cooldown:1,diff:'medium',unlock:1,target:'ally',effect:'heal',power:55,desc:'Wikkel één teamgenoot in lichtgevend eiwitweefsel en herstel HP.'},
-                    {id:'herstel_golf',name:'Herstelbloei',cost:40,cooldown:2,diff:'medium',unlock:2,target:'all-allies',effect:'heal',power:32,desc:'Laat een groene herstelbloei over het hele team verspreiden.'},
-                    {id:'atp_boost',name:'ATP Infusie',cost:25,cooldown:1,diff:'hard',unlock:3,target:'ally',effect:'energy',power:55,desc:'Geef één teamgenoot een gerichte ATP-boost.'},
-                    {id:'levenskern',name:'Levenskern Bloom',cost:55,cooldown:3,diff:'hard',unlock:5,target:'all-allies',effect:'heal',power:65,desc:'Een grote groene levensbloem herstelt HP bij het hele team.'}
+                    {id:'eiwit_synthese',name:'Eiwitweefsel',cost:2,cooldown:1,diff:'medium',unlock:1,target:'ally',effect:'heal',power:55,desc:'Wikkel één teamgenoot in lichtgevend eiwitweefsel en herstel HP.'},
+                    {id:'herstel_golf',name:'Herstelbloei',cost:3,cooldown:2,diff:'medium',unlock:2,target:'all-allies',effect:'heal',power:32,desc:'Laat een groene herstelbloei over het hele team verspreiden.'},
+                    {id:'atp_boost',name:'ATP Infusie',cost:1,cooldown:1,diff:'hard',unlock:3,target:'ally',effect:'energy',power:2,desc:'Herstel 2 ATP bij één teamgenoot. Energizer-talenten verhogen dit.'},
+                    {id:'levenskern',name:'Levenskern Bloom',cost:4,cooldown:3,diff:'hard',unlock:5,target:'all-allies',effect:'heal',power:65,desc:'Een grote groene levensbloem herstelt HP bij het hele team.'}
                 ]
             },
             chromosoom: {
                 key: 'chromosoom',
                 name: 'Het Chromosoom',
                 role: 'Aanvaller / DPS'
-                ,baseAttack: 30, affinity: {vitaliteit:10,kracht:4,katalyse:4,energie:10}, recommended: ['kracht','vitaliteit'],
+                ,baseAttack: 30, affinity: {vitaliteit:10,kracht:4,katalyse:4,energie:1}, recommended: ['kracht','vitaliteit'],
                 hp: 100,
-                atp: 100,
+                atp: 8,
                 color: 'amber',
                 badgeIcon: 'split',
                 skills: [
-                    {id:'crossing_over',name:'Chromosoom Snede',cost:25,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:48,desc:'Een snelle gouden chromosoomsnede op één gekozen vijand.'},
-                    {id:'dna_focus',name:'DNA Resonantie',cost:20,cooldown:1,diff:'medium',unlock:2,target:'self',effect:'focus',desc:'Je volgende basisaanval doet 50% meer schade.'},
-                    {id:'reductiedeling',name:'Meiotische Nova',cost:40,cooldown:2,diff:'hard',unlock:3,target:'all-enemies',effect:'damage',power:36,desc:'Een meiotische energienova raakt alle levende vijanden.'},
-                    {id:'replicatie_combo',name:'Dubbelhelix Combo',cost:55,cooldown:3,diff:'hard',unlock:5,target:'enemy',effect:'damage',power:100,desc:'Een snelle reeks helixslagen raakt één gekozen vijand meerdere keren.'}
+                    {id:'crossing_over',name:'Chromosoom Snede',cost:2,cooldown:1,diff:'medium',unlock:1,target:'enemy',effect:'damage',power:48,desc:'Een snelle gouden chromosoomsnede op één gekozen vijand.'},
+                    {id:'dna_focus',name:'DNA Resonantie',cost:1,cooldown:1,diff:'medium',unlock:2,target:'self',effect:'focus',desc:'Je volgende basisaanval doet 50% meer schade.'},
+                    {id:'reductiedeling',name:'Meiotische Nova',cost:3,cooldown:2,diff:'hard',unlock:3,target:'all-enemies',effect:'damage',power:36,desc:'Een meiotische energienova raakt alle levende vijanden.'},
+                    {id:'replicatie_combo',name:'Dubbelhelix Combo',cost:4,cooldown:3,diff:'hard',unlock:5,target:'enemy',effect:'damage',power:100,desc:'Een snelle reeks helixslagen raakt één gekozen vijand meerdere keren.'}
                 ]
             }
         };
@@ -2240,18 +2241,18 @@ const GEAR_RECIPES=[
  {id:'enzyme-1',slot:'focus',name:'Enzymfocus',tier:1,level:1,cost:{protein:3,mineral:2},bonus:{attack:4,skill:5,heal:4},description:'+4 basisaanval · +5 spellschade · +4 healing'},
  {id:'enzyme-2',slot:'focus',name:'Katalysatorfocus',tier:2,level:3,cost:{protein:6,mineral:4,nucleus:1},bonus:{attack:7,skill:10,heal:8},description:'+7 basisaanval · +10 spellschade · +8 healing'},
  {id:'enzyme-3',slot:'focus',name:'Replicatiefocus',tier:3,level:5,cost:{protein:10,mineral:6,nucleus:2},bonus:{attack:10,skill:16,heal:12},description:'+10 basisaanval · +16 spellschade · +12 healing'},
- {id:'atp-1',slot:'charm',name:'ATP-hanger',tier:1,level:1,cost:{mineral:3,lipid:2},bonus:{atp:15,regen:3},description:'+15 max. ATP · +3 extra ATP na jouw beurt'},
- {id:'atp-2',slot:'charm',name:'Mitochondriumband',tier:2,level:3,cost:{mineral:6,lipid:4,nucleus:1},bonus:{atp:25,regen:5},description:'+25 max. ATP · +5 extra ATP na jouw beurt'},
- {id:'atp-3',slot:'charm',name:'Reactorhart',tier:3,level:5,cost:{mineral:10,lipid:6,nucleus:2},bonus:{atp:40,regen:8},description:'+40 max. ATP · +8 extra ATP na jouw beurt'}
+ {id:'atp-1',slot:'charm',name:'ATP-hanger',tier:1,level:1,cost:{mineral:3,lipid:2},bonus:{atp:1,regen:0},description:'+1 max. ATP'},
+ {id:'atp-2',slot:'charm',name:'Mitochondriumband',tier:2,level:3,cost:{mineral:6,lipid:4,nucleus:1},bonus:{atp:2,regen:0},description:'+2 max. ATP'},
+ {id:'atp-3',slot:'charm',name:'Reactorhart',tier:3,level:5,cost:{mineral:10,lipid:6,nucleus:2},bonus:{atp:3,regen:0},description:'+3 max. ATP'}
 ];
-GEAR_RECIPES.push(...[{"id":"membrane-4","slot":"armor","name":"Aegis van de Celkern","tier":4,"level":7,"cost":{"lipid":14,"protein":10,"nucleus":3},"bonus":{"hp":70,"armor":7},"passive":2,"description":"+70 HP · 7 armor · onder halve HP: 2 extra schadevermindering"},{"id":"membrane-5","slot":"armor","name":"Membraan van de Oercel","tier":5,"level":9,"cost":{"lipid":20,"protein":14,"nucleus":5},"bonus":{"hp":90,"armor":9},"passive":4,"description":"+90 HP · 9 armor · onder halve HP: 4 extra schadevermindering"},{"id":"enzyme-4","slot":"focus","name":"Kernkatalysator","tier":4,"level":7,"cost":{"protein":14,"mineral":10,"nucleus":3},"bonus":{"attack":12,"skill":20,"heal":15},"passive":6,"description":"+12 aanval · +20 skillschade · +15 healing · damage-skills +6 tegen bosses"},{"id":"enzyme-5","slot":"focus","name":"Oerhelix Resonator","tier":5,"level":9,"cost":{"protein":20,"mineral":14,"nucleus":5},"bonus":{"attack":15,"skill":25,"heal":19},"passive":10,"description":"+15 aanval · +25 skillschade · +19 healing · damage-skills +10 tegen bosses"},{"id":"atp-4","slot":"charm","name":"Mitochondrium Ster","tier":4,"level":7,"cost":{"mineral":14,"lipid":10,"nucleus":3},"bonus":{"atp":48,"regen":9},"passive":3,"description":"+48 ATP · +9 ATP-regeneratie · +3 ATP na ieder juist combatantwoord"},{"id":"atp-5","slot":"charm","name":"Hart van de Levensbron","tier":5,"level":9,"cost":{"mineral":20,"lipid":14,"nucleus":5},"bonus":{"atp":60,"regen":11},"passive":5,"description":"+60 ATP · +11 ATP-regeneratie · +5 ATP na ieder juist combatantwoord"}]);
+GEAR_RECIPES.push(...[{"id":"membrane-4","slot":"armor","name":"Aegis van de Celkern","tier":4,"level":7,"cost":{"lipid":14,"protein":10,"nucleus":3},"bonus":{"hp":70,"armor":7},"passive":2,"description":"+70 HP · 7 armor · onder halve HP: 2 extra schadevermindering"},{"id":"membrane-5","slot":"armor","name":"Membraan van de Oercel","tier":5,"level":9,"cost":{"lipid":20,"protein":14,"nucleus":5},"bonus":{"hp":90,"armor":9},"passive":4,"description":"+90 HP · 9 armor · onder halve HP: 4 extra schadevermindering"},{"id":"enzyme-4","slot":"focus","name":"Kernkatalysator","tier":4,"level":7,"cost":{"protein":14,"mineral":10,"nucleus":3},"bonus":{"attack":12,"skill":20,"heal":15},"passive":6,"description":"+12 aanval · +20 skillschade · +15 healing · damage-skills +6 tegen bosses"},{"id":"enzyme-5","slot":"focus","name":"Oerhelix Resonator","tier":5,"level":9,"cost":{"protein":20,"mineral":14,"nucleus":5},"bonus":{"attack":15,"skill":25,"heal":19},"passive":10,"description":"+15 aanval · +25 skillschade · +19 healing · damage-skills +10 tegen bosses"},{"id":"atp-4","slot":"charm","name":"Mitochondrium Ster","tier":4,"level":7,"cost":{"mineral":14,"lipid":10,"nucleus":3},"bonus":{"atp":4,"regen":0},"passive":3,"description":"+4 max. ATP · +1 ATP na een juiste betaalde skill in even rondes"},{"id":"atp-5","slot":"charm","name":"Hart van de Levensbron","tier":5,"level":9,"cost":{"mineral":20,"lipid":14,"nucleus":5},"bonus":{"atp":5,"regen":0},"passive":5,"description":"+5 max. ATP · +1 ATP na een juiste betaalde skill"}]);
 const TALENT_TREES={
  macrofaag:[{name:'Guardian',nodes:[['Membraanreserve','hp',12],['Celbarrière','armor',2],['Fortificatie','hp',24]]},{name:'Juggernaut',nodes:[['Immuunkracht','attack',4],['Lysosoomkracht','skill',6],['Celram','attack',8]]}],
- enzym:[{name:'Archmage',nodes:[['Katalysator','skill',5],['Enzymkern','skill',7],['Overdrive','skill',12]]},{name:'Energy Master',nodes:[['ATP-reserve','atp',12],['Recycling','regen',3],['Energieveld','atp',24]]}],
- ribosoom:[{name:'Lifekeeper',nodes:[['Eiwitweefsel','heal',6],['Herstelbloei','heal',8],['Levensbron','heal',12]]},{name:'Energizer',nodes:[['ATP-reserve','atp',12],['Energieoverdracht','energy',8],['Mitochondriumbloei','energy',14]]}],
+ enzym:[{name:'Archmage',nodes:[['Katalysator','skill',5],['Enzymkern','skill',7],['Overdrive','skill',12]]},{name:'Energy Master',nodes:[['ATP-reserve','atp',1],['Recycling','regen',1],['Energieveld','atp',2]]}],
+ ribosoom:[{name:'Lifekeeper',nodes:[['Eiwitweefsel','heal',6],['Herstelbloei','heal',8],['Levensbron','heal',12]]},{name:'Energizer',nodes:[['ATP-reserve','atp',1],['Energieoverdracht','energy',1],['Mitochondriumbloei','energy',1]]}],
  chromosoom:[{name:'Striker',nodes:[['DNA-kracht','attack',4],['Helixslag','attack',6],['Replicatiekracht','attack',10]]},{name:'Helix Master',nodes:[['Meiotische kracht','skill',5],['DNA-resonantie','skill',7],['Dubbelhelix','skill',12]]}]
 };
-const TALENT_STATS={hp:'max. HP',armor:'armor',attack:'basisaanval',skill:'skillschade',atp:'max. ATP',regen:'ATP per beurt',heal:'healing',energy:'ATP-overdracht'};
+const TALENT_STATS={hp:'max. HP',armor:'armor',attack:'basisaanval',skill:'skillschade',atp:'max. ATP',regen:'extra ATP elke 3e ronde',heal:'healing',energy:'ATP-overdracht'};
 function talentRanks(m){return m.talentTrees?.[m.classKey]||[0,0];}
 const TALENT_COSTS=[3,6,10];
 function talentBudget(m){
@@ -2417,16 +2418,16 @@ const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
 const xpForLevel=level=>20*(level-1)*level;
 function levelForXp(xp){let level=1;while(level<MAX_PLAYER_LEVEL&&xp>=xpForLevel(level+1))level++;return level;}
 function makeMember(id,name,earned=0,xp=0){
- return {id,name:String(name||'Cel-Strijder').trim().slice(0,24),classKey:null,isReady:false,hp:100,maxHp:100,atp:80,maxAtp:80,shield:false,focused:false,ph:7,temp:37,attributes:blankAttributes(),attributePoints:earned,pointsEarned:earned,xp,level:levelForXp(xp),questionMode:'mixed',questionHistory:[],unlockPoints:0,restChoice:null,restId:null,inventory:emptyInventory(),equipment:emptyEquipment(),skillCooldowns:{},battleStats:{damage:0,healing:0,blocked:0}};
+ return {id,name:String(name||'Cel-Strijder').trim().slice(0,24),classKey:null,isReady:false,hp:100,maxHp:100,atp:8,maxAtp:8,manaVersion:1,shield:false,focused:false,ph:7,temp:37,attributes:blankAttributes(),attributePoints:earned,pointsEarned:earned,xp,level:levelForXp(xp),questionMode:'mixed',questionHistory:[],unlockPoints:0,restChoice:null,restId:null,inventory:emptyInventory(),equipment:emptyEquipment(),skillCooldowns:{},battleStats:{damage:0,healing:0,blocked:0}};
 }
 function memberStats(member){
  const hero=HERO_CLASSES[member.classKey],a=member.attributes||blankAttributes(),levelBonus=Math.max(0,(member.level||1)-1),gear=equipmentBonus(member),talent=talentBonus(member);
  for(const key of Object.keys(gear))gear[key]+=talent[key];
- if(!hero)return {maxHp:100,maxAtp:80,attack:25,skillBonus:0,heal:55,energyRestore:55};
- return {maxHp:hero.hp+a.vitaliteit*hero.affinity.vitaliteit+levelBonus*4+gear.hp,maxAtp:hero.atp+a.energie*hero.affinity.energie+levelBonus*2+gear.atp,attack:hero.baseAttack+a.kracht*hero.affinity.kracht+gear.attack,skillBonus:a.katalyse*hero.affinity.katalyse+gear.skill,heal:55+a.katalyse*(member.classKey==='ribosoom'?6:4)+gear.heal,energyRestore:55+a.katalyse*2,energyBonus:talent.energy,armor:gear.armor,healBonus:gear.heal,regen:gear.regen};
+ if(!hero)return {maxHp:100,maxAtp:8,attack:25,skillBonus:0,heal:55,energyRestore:2,energyBonus:0,regen:0};
+ return {maxHp:hero.hp+a.vitaliteit*hero.affinity.vitaliteit+levelBonus*4+gear.hp,maxAtp:hero.atp+a.energie+gear.atp,attack:hero.baseAttack+a.kracht*hero.affinity.kracht+gear.attack,skillBonus:a.katalyse*hero.affinity.katalyse+gear.skill,heal:55+a.katalyse*(member.classKey==='ribosoom'?6:4)+gear.heal,energyRestore:2+talent.energy,energyBonus:talent.energy,armor:gear.armor,healBonus:gear.heal,regen:gear.regen};
 }
 function refreshMemberStats(m,fill=false,preserveRatio=false){
- const oldHp=m.maxHp||100,oldAtp=m.maxAtp||80,stats=memberStats(m);
+ const oldHp=m.maxHp||100,oldAtp=m.maxAtp||8,stats=memberStats(m);
  m.hp=fill?stats.maxHp:preserveRatio?Math.floor(m.hp/oldHp*stats.maxHp):m.hp>0?Math.max(0,m.hp+stats.maxHp-oldHp):0;
  m.atp=fill?stats.maxAtp:preserveRatio?Math.floor(m.atp/oldAtp*stats.maxAtp):Math.max(0,m.atp+stats.maxAtp-oldAtp);
  m.hp=Math.min(stats.maxHp,m.hp);m.atp=Math.min(stats.maxAtp,m.atp);m.maxHp=stats.maxHp;m.maxAtp=stats.maxAtp;return stats;
@@ -2525,20 +2526,20 @@ function performCombatAction(state,id,payload){
    targets=recipients.map(e=>{const result=targetChange(e,'enemy',damage+(skill&&e.isBoss?equippedPassive(m,'focus'):0));m.battleStats.damage+=result.amount;if(!e.hp)killed.push(e);return result;});
    kind=mode==='all-enemies'?'aoe':'attack';label=(skill?.name||'Basisaanval')+' → '+(kind==='aoe'?'alle vijanden':recipients[0].name)+' · '+targets.reduce((n,t)=>n+t.amount,0)+' schade';
   }else if(effect==='heal'||effect==='energy'){
-   const amount=skill.power+m.attributes.katalyse*(effect==='heal'?6:2)+(effect==='heal'?stats.healBonus:stats.energyBonus),resource=effect==='heal'?'hp':'atp';
+   const amount=effect==='heal'?skill.power+m.attributes.katalyse*6+stats.healBonus:skill.power+stats.energyBonus,resource=effect==='heal'?'hp':'atp';
    targets=recipients.map(t=>targetChange(t,'player',amount,resource,true));kind=effect;
    if(effect==='heal')m.battleStats.healing+=targets.reduce((n,t)=>n+t.amount,0);
    label=skill.name+' → '+(mode==='all-allies'?'hele team':recipients[0].name)+' · +'+targets.reduce((n,t)=>n+t.amount,0)+' '+resource.toUpperCase();
   }else if(effect==='guard'){
    recipients.forEach(t=>t.shield=true);kind='defend';label=skill.name+' · Het hele team krijgt een schild.';targets=recipients.map(t=>({id:t.id,side:'player',amount:0,resource:'hp',after:t.hp}));
   }else if(effect==='focus'){m.focused=true;kind='defend';label='DNA Focus · Volgende basisaanval +50% schade.';}
-  const refund=equippedPassive(m,'charm');if(refund){const extra=targetChange(m,'player',refund,'atp',true);label+=' · +'+extra.amount+' bonus-ATP';}
+  const refund=equippedPassive(m,'charm');if(skill&&refund&&(refund>=5||b.round%2===0)){const extra=targetChange(m,'player',1,'atp',true);label+=' · +'+extra.amount+' bonus-ATP';}
   if(skill?.taunt){b.tauntPlayerId=id;b.tauntStarted=b.turnNumber;}
  }else if(payload.type==='defend'){
   m.shield=true;kind='defend';label='Membraan Schild · volgende aanval −50% schade.';
   if(m.classKey==='macrofaag'){b.tauntPlayerId=id;b.tauntStarted=b.turnNumber;label+=' Trekt aanvallen naar zich toe.';}
  }else if(payload.type==='item'){
-  if(payload.itemId==='glucose'){targets=[targetChange(m,'player',40,'atp',true)];kind='energy';label='Glucose · +'+targets[0].amount+' ATP.';}
+  if(payload.itemId==='glucose'){targets=[targetChange(m,'player',2,'atp',true)];kind='energy';label='Glucose · +'+targets[0].amount+' ATP.';}
   
   else throw new Error('Onbekend item.');
  }else throw new Error('Ongeldige gevechtsactie.');
@@ -2564,6 +2565,7 @@ class SquadEngine{
    if(!Number.isInteger(m.xp)){m.xp=state.teamXp;m.level=levelForXp(m.xp);this.migrated=true;}
    for(const [key,value] of Object.entries({attributePoints:0,pointsEarned:0,restChoice:null,restId:null,questionMode:'mixed',questionHistory:[],focused:false,battleStats:{damage:0,healing:0,blocked:0}}))if(m[key]===undefined){m[key]=value;this.migrated=true;}
    if(legacy&&m.classKey)refreshMemberStats(m,false,true);
+   if(m.manaVersion!==1){const max=memberStats(m).maxAtp,ratio=Math.min(1,Math.max(0,(m.atp??0)/Math.max(1,m.maxAtp||8)));m.atp=Math.floor(ratio*max);m.maxAtp=max;m.manaVersion=1;this.migrated=true;}
   }
   const b=state.battle;
   if(b){
@@ -2659,7 +2661,7 @@ class SquadEngine{
    s.battle={...encounter,id:crypto.randomUUID(),partySize,initiative,turnQueue:initiative.map(e=>e.id),turnIndex:0,turnNumber:0,round:1,activeActorId:null,activePlayerId:null,phase:null,events:[],eventSeq:0,loot:{lipid:0,protein:0,mineral:0,nucleus:0},routeName:route?.name||null,routeEffect:route?.effect||null,log:['Stage '+(s.stageIndex+1)+' / '+CAMPAIGN_LENGTH+' · '+encounter.title,'Initiative: '+initiative.map(e=>e.name+' ('+e.total+')').join(' → ')],result:null,tauntPlayerId:null};syncEnemyHealth(s.battle);this.setCurrentActor();
   }else if(command==='action'){
    const b=s.battle;if(s.status!=='battle'||b.activePlayerId!==id||b.phase!=='player'||payload.turnNumber!==b.turnNumber||payload.battleId!==b.id||m.hp<=0)throw new Error('Deze beurt is voorbij. Wacht op jouw beurt.');
-   performCombatAction(s,id,payload);m.atp=Math.min(m.maxAtp,m.atp+12+memberStats(m).regen);this.nextTurn();
+   performCombatAction(s,id,payload);this.nextTurn();
   }else if(command==='leave'){this.removeMember(id);return;}else throw new Error('Onbekende actie.');this.publish();
  }
  actorAlive(id){return this.state.members[id]?.hp>0||this.state.battle.enemies.some(e=>e.id===id&&e.hp>0);}
@@ -2700,7 +2702,7 @@ class SquadEngine{
  nextTurn(){
   const s=this.state,b=s.battle;if(b.enemyHp<=0){this.finishBattle('victory');return;}
   if(!Object.values(s.members).some(m=>m.hp>0)){this.finishBattle('defeat');return;}
-  let attempts=0;do{b.turnIndex=(b.turnIndex+1)%b.turnQueue.length;b.turnNumber++;if(b.turnIndex===0)b.round++;}while(!this.actorAlive(b.turnQueue[b.turnIndex])&&++attempts<b.turnQueue.length);this.setCurrentActor();
+  let attempts=0;do{b.turnIndex=(b.turnIndex+1)%b.turnQueue.length;b.turnNumber++;if(b.turnIndex===0){b.round++;for(const m of Object.values(s.members)){if(m.hp>0)m.atp=Math.min(m.maxAtp,m.atp+(m.classKey==='enzym'?2:1)+(b.round%3===0?memberStats(m).regen:0));}}}while(!this.actorAlive(b.turnQueue[b.turnIndex])&&++attempts<b.turnQueue.length);this.setCurrentActor();
  }
  enemyTurn(){
   const s=this.state,b=s.battle,enemy=b.enemies.find(e=>e.id===b.activeActorId);if(!enemy?.hp){this.nextTurn();return;}
@@ -2737,8 +2739,8 @@ class SquadEngine{
             selectedClass: 'macrofaag',
             heroHp: 140,
             heroMaxHp: 140,
-            heroAtp: 80,
-            heroMaxAtp: 80,
+            heroAtp: 8,
+            heroMaxAtp: 8,
             ph: 7.0,
             temp: 37.0,
             isShielded: false,
@@ -2960,7 +2962,7 @@ function campaignSummaryHTML(s){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
             const hero=HERO_CLASSES[m.classKey],floor=xpForLevel(m.level),next=xpForLevel(m.level+1),progress=m.level>=MAX_PLAYER_LEVEL?100:Math.round((m.xp-floor)/(next-floor)*100);
             return '<div class="panel-title"><h3>Attribute points</h3><span>'+m.attributePoints+' beschikbaar</span></div><div class="xp-caption"><b>Level '+m.level+'</b><span>'+m.xp+' XP · '+(m.level>=MAX_PLAYER_LEVEL?'Maximaal level':(next-m.xp)+' tot level '+(m.level+1))+'</span></div><div class="xp-track"><span style="width:'+progress+'%"></span></div><div class="attribute-grid">'+Object.entries(ATTRIBUTES).map(([key,definition])=>{
-                const value=m.attributes[key],recommended=hero.recommended.includes(key),effect=key==='vitaliteit'?'+'+hero.affinity[key]+' max. HP':key==='kracht'?'+'+hero.affinity[key]+' aanval':key==='energie'?'+'+hero.affinity[key]+' max. ATP':m.classKey==='ribosoom'?'+6 healing':'+'+hero.affinity[key]+' spellschade';
+                const value=m.attributes[key],recommended=hero.recommended.includes(key),effect=key==='vitaliteit'?'+'+hero.affinity[key]+' max. HP':key==='kracht'?'+'+hero.affinity[key]+' aanval':key==='energie'?'+1 max. ATP':m.classKey==='ribosoom'?'+6 healing':'+'+hero.affinity[key]+' spellschade';
                 return '<div class="attribute-card '+(recommended?'attribute-recommended':'')+'"><div><b>'+definition.name+'</b><span>'+value+' / '+ATTRIBUTE_LIMIT+'</span></div><p>'+effect+' per punt</p><div><small>'+(recommended?'Past bij '+hero.role:'')+'</small><button aria-label="Punt toevoegen aan '+definition.name+'" onclick="allocateAttribute(\''+key+'\')" '+(disabled||m.attributePoints<1||value>=ATTRIBUTE_LIMIT?'disabled':'')+'>+</button></div></div>';
             }).join('')+'</div><p class="panel-note">Teamkills en stages geven iedereen XP. Elke level-up geeft 2 punten. Nieuwe moves op level 2, 3 en 5.</p>'+talentTreeHTML(m,disabled);
         }
@@ -3246,7 +3248,7 @@ function campaignSummaryHTML(s){
             const hp=Math.max(0,Math.min(100,Math.round(m.hp/Math.max(1,m.maxHp)*100)));
             const mana=Math.max(0,Math.min(100,Math.round(m.atp/Math.max(1,m.maxAtp)*100)));
             hud.setAttribute('aria-label','Jouw HP en mana: '+m.hp+' van '+m.maxHp+' HP en '+m.atp+' van '+m.maxAtp+' mana.');
-            hud.innerHTML='<div class="personal-hud-heading"><b>'+escapeHTML(m.name)+'</b><span>JOUW STATUS</span></div><div class="personal-resource personal-hp"><div><b>HP</b><strong>'+m.hp+' / '+m.maxHp+'</strong></div><div class="personal-resource-track"><span style="width:'+hp+'%"></span></div></div><div class="personal-resource personal-mana"><div><b>MANA · ATP</b><strong>'+m.atp+' / '+m.maxAtp+'</strong></div><div class="personal-resource-track"><span style="width:'+mana+'%"></span></div></div>';
+            hud.innerHTML='<div class="personal-hud-heading"><b>'+escapeHTML(m.name)+'</b><span>JOUW STATUS</span></div><div class="personal-resource personal-hp"><div><b>HP</b><strong>'+m.hp+' / '+m.maxHp+'</strong></div><div class="personal-resource-track"><span style="width:'+hp+'%"></span></div></div><div class="personal-resource personal-mana"><div><b>MANA · ATP</b><strong>'+m.atp+' / '+m.maxAtp+'</strong></div><div class="cl-mana-pips" aria-hidden="true">'+Array.from({length:m.maxAtp},(_,i)=>'<span class="'+(i<m.atp?'filled':'')+'"></span>').join('')+'</div><small>+'+(m.classKey==='enzym'?2:1)+' ATP per ronde</small></div>';
         }
         function renderDamageMeter(s){
             const members=Object.values(s.members),total=members.reduce((n,m)=>n+m.battleStats.damage,0);
@@ -3491,7 +3493,7 @@ function campaignSummaryHTML(s){
             document.getElementById('skills-list-container').innerHTML='<p class="text-sm text-cyan-200">Kies een move. Bij meerdere vijanden selecteer je een doelwit; bij één vijand kiest de game automatisch. AOE raakt alle levende vijanden.</p>'+hero.skills.map(skill=>{
                 const locked=m.level<skill.unlock,cooldown=skillCooldownRemaining(m,skill,activeCampaign().battle),disabled=locked||cooldown>0||m.atp<skill.cost;
                 const targetHint=skill.target==='enemy'?' · kies vijand':skill.target==='all-enemies'?' · alle vijanden':skill.target==='ally'?' · kies teamgenoot':skill.target==='all-allies'?' · hele team':' · jezelf';
-                return '<button onclick="selectSkill(\''+skill.id+'\')" '+(disabled?'disabled':'')+' class="skill-choice '+(locked?'move-locked':'')+'"><div><b>'+escapeHTML(skill.name)+(skill.target.startsWith('all-')?' <span class="aoe-tag">AOE</span>':'')+'</b><p>'+escapeHTML(skill.desc)+targetHint+(' Na succes: '+skill.cooldown+' ronde(n) cooldown. Bij falen: ATP kwijt, schild, geen cooldown.')+'</p></div><span>'+skill.cost+' ATP<br>'+(locked?'Level '+skill.unlock:cooldown?'Cooldown: '+cooldown+' ronde(n)':'Beschikbaar')+'</span></button>';
+                return '<button onclick="selectSkill(\''+skill.id+'\')" '+(disabled?'disabled':'')+' class="skill-choice '+(locked?'move-locked':'')+'"><div><b>'+escapeHTML(skill.name)+(skill.target.startsWith('all-')?' <span class="aoe-tag">AOE</span>':'')+'</b><p>'+escapeHTML(skill.desc)+targetHint+(' Na succes: '+skill.cooldown+' ronde(n) cooldown. Bij falen: ATP kwijt, schild, geen cooldown.')+'</p></div><span>'+skill.cost+' ATP<br>'+(locked?'Level '+skill.unlock:cooldown?'Cooldown: '+cooldown+' ronde(n)':m.atp<skill.cost?'Te weinig ATP':'Beschikbaar')+'</span></button>';
             }).join('');document.getElementById('skills-modal').classList.remove('hidden');
         };
         window.closeSkillMenu=()=>document.getElementById('skills-modal').classList.add('hidden');
@@ -3508,7 +3510,7 @@ function campaignSummaryHTML(s){
                 window.executeDefendAction=function(){if(canAct())commitAction({type:'defend'});};
         window.openItemMenu=function(){
             if(!canAct())return;
-            document.getElementById('items-list-container').innerHTML=[{id:'glucose',name:'Glucose (+40 ATP)',desc:'Herstel energie voor je moves.'}].map(item=>'<button onclick="useItem(\''+item.id+'\')" class="skill-choice"><div><b>'+item.name+'</b><p>'+item.desc+'</p></div></button>').join('');document.getElementById('items-modal').classList.remove('hidden');
+            document.getElementById('items-list-container').innerHTML=[{id:'glucose',name:'Glucose (+2 ATP)',desc:'Herstel energie voor je moves.'}].map(item=>'<button onclick="useItem(\''+item.id+'\')" class="skill-choice"><div><b>'+item.name+'</b><p>'+item.desc+'</p></div></button>').join('');document.getElementById('items-modal').classList.remove('hidden');
         };
         window.closeItemMenu=()=>document.getElementById('items-modal').classList.add('hidden');
         window.useItem=function(itemId){if(!canAct())return;closeItemMenu();commitAction({type:'item',itemId});};

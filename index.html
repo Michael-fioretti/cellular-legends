@@ -2722,6 +2722,7 @@ class SquadEngine{
  finishBattle(result){
   const s=this.state,b=s.battle;b.result=result;s.status='lobby';s.restId=b.id;
   if(result==='victory'){for(const m of Object.values(s.members))grantUnlockPoints(m,3);gainTeamXp(s,(b.isBoss?120:40+(b.level-1)*5)+(b.routeEffect==='danger'?40:0),b.isBoss?'boss verslagen':'stage gehaald');s.stageIndex=b.stageIndex+1;s.currentLevel=Math.min(4,Math.floor(s.stageIndex/STAGES_PER_REGION)+1);s.journey=s.stageIndex<CAMPAIGN_LENGTH?createJourney(s):null;b.log.push(s.stageIndex>=CAMPAIGN_LENGTH?'Campagne voltooid!':'Rust bij de ATP-bron, craft uitrusting en stem samen op de volgende stop.');}else b.log.push('Team verslagen. Rust bij de ATP-bron en probeer deze stage opnieuw.');
+  b.finalVitals=Object.fromEntries(Object.values(s.members).map(m=>[m.id,{hp:m.hp,atp:m.atp,maxHp:m.maxHp,maxAtp:m.maxAtp}]));
   for(const m of Object.values(s.members)){m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*.25));m.atp=Math.min(m.maxAtp,m.atp+Math.ceil(m.maxAtp*.25));m.shield=false;m.focused=false;m.ph=7;m.temp=37;m.isReady=false;m.restChoice=null;}b.deadline=null;b.activePlayerId=null;b.phase='rest';
  }
  removeMember(id){
@@ -2899,8 +2900,8 @@ class SquadEngine{
         const REST_TAB_NAMES=['upgrades','inventory','crafting','market','route','moves','questions','team'];
         function activeCampaign(){return isSquadMode?currentSquadData:soloEngine?.state;}
         function activeMember(){const s=activeCampaign();return s?.members[isSquadMode?myUserId:'solo'];}
-        function syncMemberToGame(){
-            const m=activeMember();if(!m?.classKey)return;
+        function syncMemberToGame(campaign=activeCampaign()){
+            const m=campaign?.members[isSquadMode?myUserId:'solo'];if(!m?.classKey)return;
             Object.assign(gameState,{selectedClass:m.classKey,heroHp:m.hp,heroMaxHp:m.maxHp,heroAtp:m.atp,heroMaxAtp:m.maxAtp,isShielded:m.shield,ph:m.ph,temp:m.temp,enemyHp:activeCampaign().battle?.enemyHp||0,maxEnemyHp:activeCampaign().battle?.maxEnemyHp||1});updateHeroHUD();
         }
         function resourceBarHTML(current,max,type){return '<div class="resource-line resource-'+type+'"><div><b>'+(type==='hp'?'HP':'ATP · mana')+'</b><span>'+current+' / '+max+'</span></div><div class="resource-track" role="progressbar" aria-label="'+(type==='hp'?'Gezondheid':'ATP, mana')+'" aria-valuenow="'+current+'" aria-valuemin="0" aria-valuemax="'+max+'"><span style="width:'+Math.min(100,Math.round(current/max*100))+'%"></span></div></div>';}
@@ -3189,6 +3190,7 @@ function campaignSummaryHTML(s){
             surface.innerHTML='<div class="rest-scene-heading"><h3>'+ (s.restId?'Long rest · samen herstellen':'Jouw party')+'</h3><span>'+members.filter(m=>m.isReady).length+' / '+members.length+' gereed</span></div><div class="rest-gathering"><div class="rest-source"><div class="actor-sprite">'+sourceSVG+'</div><b>ATP-bron</b></div>'+members.map(m=>'<div class="rest-character" style="--actor-color:'+roleColor(m.classKey)+'"><div class="rest-character-head"><div class="actor-sprite">'+(m.classKey?heroSpriteSVG(m.classKey,'rest-'+m.id):'<span class="avatar-initial">'+escapeHTML(m.name.slice(0,1))+'</span>')+'</div><div><b>'+escapeHTML(m.name)+(m.id===me?' · Jij':'')+'</b><span>'+escapeHTML(HERO_CLASSES[m.classKey]?.role||'Kies een klasse')+' · Lv. '+m.level+'</span></div></div>'+resourceBarHTML(m.hp,m.maxHp,'hp')+resourceBarHTML(m.atp,m.maxAtp,'atp')+'<small class="'+(m.isReady?'ready-label':'')+'">'+(m.isReady?'Gereed ✓':m.classKey?'Nog niet gereed':'Kies een klasse')+'</small></div>').join('')+'</div>';
         }
         function setupCampaignBattleUI(s){
+            document.getElementById('cl-battle-result')?.remove();
             showScreen('battle');gameState.currentLevel=s.battle.level;ensureSpriteTemplates();
             document.getElementById('battle-stage-tag').textContent='Stage '+(s.battle.stageIndex+1)+' / '+CAMPAIGN_LENGTH+' · '+s.battle.region;
             syncMemberToGame();updateSquadBattleHUD();
@@ -3239,6 +3241,11 @@ function campaignSummaryHTML(s){
             document.getElementById('battle-targets').innerHTML=b.enemies.map(enemy=>actorCard(s,enemy,'enemy')).join('');
             document.getElementById('field-party').innerHTML=Object.values(s.members).map(member=>actorCard(s,member,'player')).join('');
             document.getElementById('battle-target-description').textContent=gameState.pendingAction?.awaitingTarget?'Klik nu op de vijand die je wilt aanvallen.':(b.enemies.find(e=>e.id===selectedEnemyId)?.name?'Doelwit: '+b.enemies.find(e=>e.id===selectedEnemyId).name:'Selecteer een move om te beginnen')+' · Healing: '+actorLabel(selectedAllyId);
+        }
+        function battleResultView(s){
+            if(!s.battle?.result)return s;
+            const vitals=s.battle.finalVitals;
+            return {...s,members:Object.fromEntries(Object.entries(s.members).map(([id,m])=>[id,{...m,...(vitals?.[id]|| (s.battle.result==='defeat'?{hp:0}:{}))}]))};
         }
         function renderPersonalCombatHUD(s){
             const hud=document.getElementById('personal-combat-hud');if(!hud)return;
@@ -3366,6 +3373,7 @@ function campaignSummaryHTML(s){
         }
                 function renderCampaignBattle(s){
             const b=s.battle;if(!b)return;
+            s=battleResultView(s);
             if(gameState.pendingAction&&quizTurn&&(quizTurn.battleId!==b.id||quizTurn.turnNumber!==b.turnNumber||s.status!=='battle'))resetBattleInteraction();
             ensureSpriteTemplates();
             const alive=b.enemies.filter(e=>e.hp>0);
@@ -3381,12 +3389,24 @@ function campaignSummaryHTML(s){
             document.getElementById('battle-turn-help').textContent=mine?'Kies een actie. Bij meerdere vijanden selecteer je daarna een doelwit; bij één vijand kiest de game automatisch. AOE raakt alle levende vijanden.':s.status==='battle'?actorLabel(b.activeActorId)+' is nu aan de beurt. Iedereen ziet hetzelfde veld.':'Gevecht afgerond · team verzamelt bij de ATP-bron.';
             if(!mine){closeSkillMenu();closeItemMenu();}
             const log=document.getElementById('battle-log');log.innerHTML=b.log.map(msg=>'<div>'+escapeHTML(msg)+'</div>').join('');log.scrollTop=log.scrollHeight;
-            syncMemberToGame();renderPersonalCombatHUD(s);renderDamageMeter(s);updateSquadBattleHUD();
+            syncMemberToGame(s);renderPersonalCombatHUD(s);renderDamageMeter(s);updateSquadBattleHUD();
             if(animationQueue.length&&!animationBusy)playNextBattleEvent();
             enableBattleActions(mine&&!actionBusy&&!animationBusy&&!gameState.pendingAction&&!network?.unreachable);
             if(b.result&&!animationBusy&&!animationQueue.length&&lastResult!==b.id){
-                lastResult=b.id;resetBattleInteraction();showNotification(b.result==='victory'?(s.stageIndex>=CAMPAIGN_LENGTH?'Campagne voltooid!':'Stage gehaald! Rust bij de ATP-bron.'):'Team verslagen. Rust en probeer deze stage opnieuw.',b.result==='victory'?'success':'warning');
-                if(isSquadMode){showScreen('squad-lobby');renderSquadLobby();}else{showScreen('map');updateMapProgress();}
+                lastResult=b.id;resetBattleInteraction();
+                const toRest=()=>{syncMemberToGame();if(isSquadMode){showScreen('squad-lobby');renderSquadLobby();}else{showScreen('map');updateMapProgress();}};
+                if(document.getElementById('screen-battle').classList.contains('hidden'))return;
+                const resultPanel=document.createElement('dialog');
+                resultPanel.id='cl-battle-result';resultPanel.setAttribute('aria-labelledby','cl-result-heading');
+                resultPanel.style.cssText='position:fixed;inset:0;margin:auto;width:min(90vw,440px);max-height:85vh;overflow:auto;padding:28px;border:2px solid '+(b.result==='victory'?'#34d399':'#fb7185')+';border-radius:24px;background:#102137;color:#f8fafc;box-shadow:0 0 0 100vmax #020617bb;text-align:center;z-index:10000;';
+                const title=document.createElement('h2');title.id='cl-result-heading';title.style.cssText='font-size:30px;font-weight:900;margin-bottom:12px;';title.textContent=b.result==='victory'?(s.stageIndex>=CAMPAIGN_LENGTH?'Campagne voltooid!':'Overwinning!'):'Nederlaag';
+                const info=document.createElement('p');info.textContent=b.result==='victory'?'Stage '+(b.stageIndex+1)+' gehaald. Je team verdient rust.':'Je team is verslagen. Herstel bij de ATP-bron en probeer opnieuw.';
+                const loot=document.createElement('p');loot.style.margin='16px 0';loot.textContent=Object.entries(b.loot||{}).filter(([,n])=>n>0).map(([key,n])=>'+'+n+' '+(MATERIALS[key]?.short||key)).join(' · ');
+                const button=document.createElement('button');button.type='button';button.textContent='Naar de rustpauze';button.style.cssText='margin-top:16px;padding:12px 24px;border-radius:12px;background:#0891b2;color:white;font-weight:800;';
+                resultPanel.append(title,info,loot,button);document.body.append(resultPanel);
+                const finish=()=>{resultPanel.remove();toRest();};
+                button.addEventListener('click',finish,{once:true});resultPanel.addEventListener('cancel',e=>{e.preventDefault();finish();},{once:true});
+                if(typeof resultPanel.showModal==='function')resultPanel.showModal();else resultPanel.setAttribute('open','');button.focus();
             }
             scheduleSoloEnemyTurn();
         }
@@ -3477,6 +3497,7 @@ function campaignSummaryHTML(s){
             document.getElementById('battle-arena-card')?.classList.remove('battle-targeting-enemy');
             currentQuizData = null;
             quizAnswered = false;
+            quizSubmitting = false;
             actionBusy = false;
             quizTurn = null;
             ['quiz-modal','skills-modal','items-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -3530,6 +3551,8 @@ function campaignSummaryHTML(s){
                 }catch(error){gameState.pendingAction=null;quizTurn=null;showNotification(error.message,'error');return;}
                 finally{actionBusy=false;if(isSquadMode)syncSquadBattleState();}
             }else currentQuizData=chooseQuestion(m);
+            if(session!==battleSession||!gameState.pendingAction||!currentQuizData)return;
+            const continueLabel=document.getElementById('quiz-continue-btn')?.querySelector('span');if(continueLabel)continueLabel.textContent='Verder';
             const difficulty=questionDifficulty(currentQuizData);
             document.getElementById('quiz-difficulty-badge').textContent='Niveau: '+QUESTION_MODES[difficulty];
             document.getElementById('quiz-topic-badge').textContent=currentQuizData.topic;
@@ -3793,6 +3816,7 @@ function campaignSummaryHTML(s){
 
         /* NAVIGATION & SPRITES */
         window.showScreen = function(screenId) {
+            if(screenId!=='battle')document.getElementById('cl-battle-result')?.remove();
             if (!isSquadMode && screenId !== 'battle' && !document.getElementById('screen-battle').classList.contains('hidden')) resetBattleInteraction();
             const screens = ['menu', 'squad-setup', 'squad-lobby', 'class', 'map', 'battle', 'codex', 'rules', 'tutorial'];
             screens.forEach(s => {

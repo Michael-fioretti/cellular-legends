@@ -1148,6 +1148,22 @@ html[data-theme="light"] .cl-learning-progress{background:#dce9ed;color:#17333d}
 <style id="cl-talent-gear">
 .cl-talent-tree{margin:1rem 0}.cl-talent-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}.cl-talent-branches h4{font-weight:800;margin-bottom:.5rem}.cl-talent-node{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem;border:1px solid #52647a;border-radius:.65rem;background:#1a293a;margin-bottom:.5rem;color:#e3edf6}.cl-talent-node small{display:block;color:#aabed2}.cl-talent-node.is-unlocked{border-color:#26a79b}.cl-talent-node button{border:1px solid #427489;border-radius:.4rem;padding:.35rem .5rem;background:#23485d;color:white;font-size:.75rem}.cl-talent-node button:disabled{opacity:.55}.cl-rarity{font-weight:800}.cl-rarity-1{color:#bac6d3}.cl-rarity-2{color:#93c5fd}.cl-rarity-3{color:#d8b4fe}.cl-rarity-4{color:#fde047}.cl-rarity-5{color:#f9a8d4}html[data-theme="light"] .cl-talent-node{background:#e5edf0;color:#17333d;border-color:#a6c2ca}html[data-theme="light"] .cl-talent-node small{color:#405967}html[data-theme="light"] .cl-rarity-1{color:#475569}html[data-theme="light"] .cl-rarity-2{color:#1d4ed8}html[data-theme="light"] .cl-rarity-3{color:#7e22ce}html[data-theme="light"] .cl-rarity-4{color:#854d0e}html[data-theme="light"] .cl-rarity-5{color:#be185d}
 </style>
+<style id="cl-orb-talent-tree">
+.cl-orb-tree{margin:1rem 0;padding:1rem;border-radius:1rem;border:1px solid #536a85;background:radial-gradient(ellipse at 50% 12%,#253951,#111b2d 68%);color:#e2eef8;position:relative}
+.cl-orb-wallet{color:#fde68a;font-weight:800}.cl-orb-root{margin:1rem auto 0;width:58px;height:58px;border:2px solid #facc15;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff7bd,#ac751a 45%,#35200d 78%);box-shadow:0 0 20px #eab30877;font-size:1.55rem}
+.cl-orb-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;position:relative;padding-top:1rem}
+.cl-orb-branches::before{content:"";position:absolute;top:0;left:25%;right:25%;height:1rem;border:1px solid #7899b8;border-bottom:0;border-radius:8px 8px 0 0}
+.cl-orb-branch{text-align:center;--orb:#38bdf8}.cl-orb-branch:nth-child(2){--orb:#c084fc}.cl-orb-branch h4{font-weight:800;margin-bottom:.75rem}
+.cl-orb-step{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 .2rem .9rem;gap:.22rem}
+.cl-orb-step+.cl-orb-step{padding-top:.95rem}.cl-orb-step+.cl-orb-step::before{content:"";position:absolute;top:0;height:.95rem;width:2px;background:#627b96}
+.cl-orb-step.unlocked::before,.cl-orb-step.available::before{background:var(--orb);box-shadow:0 0 7px var(--orb)}
+.cl-orb-button{width:62px;height:62px;border-radius:50%;border:2px solid #8293ac;background:radial-gradient(circle at 35% 25%,#64748b,#24354c 60%,#111827);font-size:1.45rem;color:#d9e6f4;display:grid;place-items:center}
+.cl-orb-step.available .cl-orb-button,.cl-orb-step.unlocked .cl-orb-button{border-color:var(--orb);background:radial-gradient(circle at 36% 25%,#e0f2fe,var(--orb) 28%,#172b4d 76%);color:white;box-shadow:0 0 18px color-mix(in srgb,var(--orb) 65%,transparent)}
+.cl-orb-step.available .cl-orb-button:not(:disabled):hover{transform:scale(1.08);cursor:pointer}.cl-orb-button:focus-visible{outline:3px solid #facc15;outline-offset:3px}.cl-orb-step small{font-size:.72rem;color:#b8cce1}.cl-orb-step b{font-size:.82rem}.cl-orb-step.locked .cl-orb-button{opacity:.55}
+html[data-theme="light"] .cl-orb-tree{background:radial-gradient(ellipse at 50% 12%,#e1eff0,#cddfe6);color:#17333d}html[data-theme="light"] .cl-orb-wallet{color:#854d0e}html[data-theme="light"] .cl-orb-step small{color:#405967}
+.campaign-node.node-boss>span{width:clamp(28px,4vw,36px);height:clamp(28px,4vw,36px);border-radius:50%;background:#542923;color:#fde68a;border:2px solid #fbbf24;font-weight:900;box-shadow:0 0 8px #fbbf2455}
+html[data-theme="light"] .campaign-node.node-boss:not(.node-cleared):not(.node-current)>span{background:#ffedd5;color:#92400e;border-color:#b45309}
+</style>
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2219,7 +2235,14 @@ const TALENT_TREES={
 };
 const TALENT_STATS={hp:'max. HP',armor:'armor',attack:'basisaanval',skill:'skillschade',atp:'max. ATP',regen:'ATP per beurt',heal:'healing',energy:'ATP-overdracht'};
 function talentRanks(m){return m.talentTrees?.[m.classKey]||[0,0];}
-function talentBudget(m){return Math.min(4,Math.floor(m.level/2));}
+const TALENT_COSTS=[3,6,10];
+function talentBudget(m){
+ if(Number.isSafeInteger(m.unlockPoints)&&m.unlockPoints>=0)return m.unlockPoints;
+ const ranks=talentRanks(m);
+ return Math.max(0,Math.min(4,Math.floor(m.level/2))-ranks[0]-ranks[1])*3;
+}
+function grantUnlockPoints(m,n){m.unlockPoints=talentBudget(m)+n;}
+
 function talentBonus(m){
  const bonus={hp:0,atp:0,armor:0,attack:0,skill:0,heal:0,regen:0,energy:0},ranks=talentRanks(m);
  (TALENT_TREES[m.classKey]||[]).forEach((tree,i)=>tree.nodes.slice(0,ranks[i]).forEach(([,stat,n])=>bonus[stat]+=n));
@@ -2229,8 +2252,9 @@ function unlockTalent(m,branch){
  if(!TALENT_TREES[m.classKey]||!Number.isInteger(branch)||branch<0||branch>1)throw new Error('Onbekende talenttak.');
  const ranks=talentRanks(m).slice(),rank=ranks[branch];
  if(rank>=3)throw new Error('Deze tak is voltooid.');
- if(m.level<(rank+1)*2||ranks[0]+ranks[1]>=talentBudget(m))throw new Error('Je hebt nog geen talentpunt of het level is te laag.');
- ranks[branch]++;
+ const cost=TALENT_COSTS[rank],balance=talentBudget(m);
+ if(balance<cost)throw new Error('Je hebt niet genoeg unlockpunten.');
+ m.unlockPoints=balance-cost;ranks[branch]++;
  m.talentTrees??={};m.talentTrees[m.classKey]=ranks;
 }
 function equippedPassive(m,slot){
@@ -2301,7 +2325,7 @@ function enemyDrop(enemy,region=1,multiplier=1){
 }
 function awardEnemyLoot(state,enemy){
  const b=state.battle,drops=enemyDrop(enemy,b.level,b.routeEffect==='danger'?2:1);
- for(const member of Object.values(state.members)){addMaterials(member,drops);member.inventory.coins+=(enemy.isBoss?35:10)*b.level*(b.routeEffect==='danger'?2:1);}
+ for(const member of Object.values(state.members)){addMaterials(member,drops);member.inventory.coins+=(enemy.isBoss?35:10)*b.level*(b.routeEffect==='danger'?2:1);grantUnlockPoints(member,enemy.isBoss?3:1);}
  b.loot??={lipid:0,protein:0,mineral:0,nucleus:0};for(const [key,n] of Object.entries(drops))b.loot[key]+=n;
  b.log.push(enemy.name+' geeft munten en dropt '+Object.entries(drops).map(([k,n])=>n+' '+MATERIALS[k].short).join(', ')+' voor elke speler.');
  return drops;
@@ -2341,7 +2365,7 @@ const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
 const xpForLevel=level=>20*(level-1)*level;
 function levelForXp(xp){let level=1;while(level<MAX_PLAYER_LEVEL&&xp>=xpForLevel(level+1))level++;return level;}
 function makeMember(id,name,earned=0,xp=0){
- return {id,name:String(name||'Cel-Strijder').trim().slice(0,24),classKey:null,isReady:false,hp:100,maxHp:100,atp:80,maxAtp:80,shield:false,focused:false,ph:7,temp:37,attributes:blankAttributes(),attributePoints:earned,pointsEarned:earned,xp,level:levelForXp(xp),questionMode:'mixed',questionHistory:[],restChoice:null,restId:null,inventory:emptyInventory(),equipment:emptyEquipment(),skillCooldowns:{},battleStats:{damage:0,healing:0,blocked:0}};
+ return {id,name:String(name||'Cel-Strijder').trim().slice(0,24),classKey:null,isReady:false,hp:100,maxHp:100,atp:80,maxAtp:80,shield:false,focused:false,ph:7,temp:37,attributes:blankAttributes(),attributePoints:earned,pointsEarned:earned,xp,level:levelForXp(xp),questionMode:'mixed',questionHistory:[],unlockPoints:0,restChoice:null,restId:null,inventory:emptyInventory(),equipment:emptyEquipment(),skillCooldowns:{},battleStats:{damage:0,healing:0,blocked:0}};
 }
 function memberStats(member){
  const hero=HERO_CLASSES[member.classKey],a=member.attributes||blankAttributes(),levelBonus=Math.max(0,(member.level||1)-1),gear=equipmentBonus(member),talent=talentBonus(member);
@@ -2367,7 +2391,7 @@ function learningProgress(member){
 function recordLearningAnswer(member,question,answer){
  const progress=learningProgress(member);
  progress.attempts++;
- if(answer===question.correct){progress.correct++;delete progress.review[question.id];}
+ if(answer===question.correct){progress.correct++;delete progress.review[question.id];grantUnlockPoints(member,1);}
  else progress.review[question.id]=progress.attempts;
 }
 function chooseQuestion(member){
@@ -2508,7 +2532,7 @@ class SquadEngine{
    if(s.status!=='lobby')throw new Error('Kies je klasse in de lobby of rustpauze.');
    if(!own(HERO_CLASSES,payload.classKey))throw new Error('Onbekende klasse.');
    if(Object.values(s.members).some(other=>other.id!==id&&other.classKey===payload.classKey))throw new Error('Deze klasse is al bezet.');
-   const first=!m.classKey;m.classKey=payload.classKey;refreshMemberStats(m,first,!first);m.shield=false;this.resetReady();
+   const first=!m.classKey;m.unlockPoints=talentBudget(m);m.classKey=payload.classKey;refreshMemberStats(m,first,!first);m.shield=false;this.resetReady();
   }else if(command==='preferences'){
    if(s.status!=='lobby')throw new Error('Pas vragen aan in de rustpauze.');
    if(!own(QUESTION_MODES,payload.questionMode))throw new Error('Onbekende moeilijkheid.');m.questionMode=payload.questionMode;m.isReady=false;
@@ -2572,7 +2596,7 @@ class SquadEngine{
    if(id!==s.hostId)throw new Error('Alleen de host kan starten.');if(s.status!=='lobby')throw new Error('Het gevecht is al gestart.');
    if(!journeyComplete(s))throw new Error('Iedereen stemt eerst; rond ook het event af.');
    if(Object.values(s.members).some(member=>!member.classKey||!member.isReady))throw new Error('Iedereen, ook de host, moet eerst op Ik ben gereed klikken.');
-   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.talentTrees={};member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
+   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.talentTrees={};member.unlockPoints=0;member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
    const partySize=Object.keys(s.members).length,encounter=createEncounter(s.stageIndex,partySize);
    const route=s.journey?.stageIndex===s.stageIndex?s.journey.options.find(o=>o.id===s.journey.winnerId):null;
    if(route?.effect==='danger')for(const enemy of encounter.enemies){enemy.maxHp=enemy.hp=Math.ceil(enemy.hp*1.2);enemy.damage=Math.ceil(enemy.damage*1.15);}
@@ -2639,7 +2663,7 @@ class SquadEngine{
  }
  finishBattle(result){
   const s=this.state,b=s.battle;b.result=result;s.status='lobby';s.restId=b.id;
-  if(result==='victory'){gainTeamXp(s,(b.isBoss?120:40+(b.level-1)*5)+(b.routeEffect==='danger'?40:0),b.isBoss?'boss verslagen':'stage gehaald');s.stageIndex=b.stageIndex+1;s.currentLevel=Math.min(4,Math.floor(s.stageIndex/STAGES_PER_REGION)+1);s.journey=s.stageIndex<CAMPAIGN_LENGTH?createJourney(s):null;b.log.push(s.stageIndex>=CAMPAIGN_LENGTH?'Campagne voltooid!':'Rust bij de ATP-bron, craft uitrusting en stem samen op de volgende stop.');}else b.log.push('Team verslagen. Rust bij de ATP-bron en probeer deze stage opnieuw.');
+  if(result==='victory'){for(const m of Object.values(s.members))grantUnlockPoints(m,3);gainTeamXp(s,(b.isBoss?120:40+(b.level-1)*5)+(b.routeEffect==='danger'?40:0),b.isBoss?'boss verslagen':'stage gehaald');s.stageIndex=b.stageIndex+1;s.currentLevel=Math.min(4,Math.floor(s.stageIndex/STAGES_PER_REGION)+1);s.journey=s.stageIndex<CAMPAIGN_LENGTH?createJourney(s):null;b.log.push(s.stageIndex>=CAMPAIGN_LENGTH?'Campagne voltooid!':'Rust bij de ATP-bron, craft uitrusting en stem samen op de volgende stop.');}else b.log.push('Team verslagen. Rust bij de ATP-bron en probeer deze stage opnieuw.');
   for(const m of Object.values(s.members)){m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*.25));m.atp=Math.min(m.maxAtp,m.atp+Math.ceil(m.maxAtp*.25));m.shield=false;m.focused=false;m.ph=7;m.temp=37;m.isReady=false;m.restChoice=null;}b.deadline=null;b.activePlayerId=null;b.phase='rest';
  }
  removeMember(id){
@@ -2837,7 +2861,7 @@ class SquadEngine{
                 let nodes='';
                 for(let step=0;step<6;step++){
                     const index=start+step,current=!done&&index===s.stageIndex,boss=step===5,cleared=index<s.stageIndex;
-                    nodes+='<span class="campaign-node '+(cleared?'node-cleared ':'')+(current?'node-current ':'')+(boss?'node-boss':'')+'" title="Stage '+(index+1)+(boss?' · Boss':'')+'" aria-label="Stage '+(index+1)+(cleared?' voltooid':current?' huidige stage':'')+'"><span>'+(boss?'★':String(index+1).padStart(2,'0'))+'</span></span>';
+                    nodes+='<span class="campaign-node '+(cleared?'node-cleared ':'')+(current?'node-current ':'')+(boss?'node-boss':'')+'" title="Stage '+(index+1)+(boss?' · Boss':'')+'" aria-label="Stage '+(index+1)+(cleared?' voltooid':current?' huidige stage':'')+'"><span>'+(String(index+1).padStart(2,'0'))+'</span></span>';
                 }
                 map+='<div class="campaign-region campaign-region-'+meta.tone+'"><div class="campaign-region-heading"><span class="campaign-region-symbol">'+region+'</span><div><b>'+meta.name+'</b><small>'+meta.sub+'</small></div><strong>'+completed+'/6</strong></div><div class="campaign-region-route">'+nodes+'</div><div class="campaign-region-landscape">'+regionScenerySVG(region)+'</div></div>';
             }
@@ -2865,10 +2889,13 @@ class SquadEngine{
             return '<div class="vitals-identity"><b>'+escapeHTML(m.name)+(m.id!=='solo'?' · Jij':'')+'</b><span>'+hero.name+' · Level '+m.level+'</span></div><div class="vitals-bars">'+resourceBarHTML(m.hp,m.maxHp,'hp')+resourceBarHTML(m.atp,m.maxAtp,'atp')+'</div><div class="vitals-stats"><div class="vitals-stat-lines"><span><b>'+stats.attack+'</b> aanval</span><span><b>'+stats.armor+'</b> armor</span><span><b>'+m.attributePoints+'</b> punten</span></div><div class="vitals-wallet"><div class="vitals-wallet-total"><i data-lucide="coins" aria-hidden="true"></i><span><small>Jouw saldo</small><b>'+coins+'</b><small>munten</small></span></div><div class="vitals-wallet-links"><button type="button" onclick="setRestTab(\''+prefix+'\',\'inventory\')"><i data-lucide="backpack" aria-hidden="true"></i>Inventory</button><button type="button" onclick="setRestTab(\''+prefix+'\',\'market\')"><i data-lucide="shopping-bag" aria-hidden="true"></i>Market</button></div></div></div>';
         }
                 function talentTreeHTML(m,disabled){
-            const ranks=talentRanks(m),remaining=talentBudget(m)-ranks[0]-ranks[1];
-            return '<section class="cl-talent-tree"><div class="panel-title"><h3>Skill Tree</h3><span>'+remaining+' talentpunten</span></div><p class="panel-note">Eén talentpunt per twee levels, maximaal vier. Kies je build.</p><div class="cl-talent-branches">'+(TALENT_TREES[m.classKey]||[]).map((branch,i)=>'<div><h4>'+branch.name+'</h4>'+branch.nodes.map(([name,stat,n],j)=>'<div class="cl-talent-node '+(ranks[i]>j?'is-unlocked':'')+'"><div><b>'+name+'</b><small>+'+n+' '+TALENT_STATS[stat]+' · Lv. '+(j+1)*2+'</small></div><button onclick="unlockClassTalent('+i+')" '+(disabled||ranks[i]!==j||remaining<1||m.level<(j+1)*2?'disabled':'')+'>'+(ranks[i]>j?'✓':'Unlock')+'</button></div>').join('')+'</div>').join('')+'</div></section>';
-        }
-        function upgradesHTML(m,disabled){
+ const ranks=talentRanks(m),remaining=talentBudget(m),tree=TALENT_TREES[m.classKey]||[];
+ return '<section class="cl-orb-tree"><div class="panel-title"><h3>Skill Tree</h3><span class="cl-orb-wallet">✦ '+remaining+' unlockpunten</span></div><p class="panel-note">+1 goed antwoord · +1 vijand · +3 boss · +3 stage</p><div class="cl-orb-root" aria-hidden="true">✦</div><div class="cl-orb-branches">'+tree.map((branch,k)=>'<div class="cl-orb-branch"><h4>'+branch.name+'</h4>'+branch.nodes.map(([name,stat,n],j)=>{
+ const unlocked=ranks[k]>j,available=ranks[k]===j&&remaining>=TALENT_COSTS[j],state=unlocked?'unlocked':available?'available':'locked';
+ return '<div class="cl-orb-step '+state+'"><button class="cl-orb-button" type="button" aria-label="'+name+' · '+(unlocked?'Vrijgespeeld':TALENT_COSTS[j]+' punten')+'" onclick="unlockClassTalent('+k+')" '+(disabled||!available?'disabled':'')+'><span aria-hidden="true">'+(unlocked?'✓':j===0?'✧':j===1?'✦':'✶')+'</span></button><b>'+name+'</b><small>+'+n+' '+TALENT_STATS[stat]+'</small><small>'+ (unlocked?'Vrijgespeeld':TALENT_COSTS[j]+' punten')+'</small></div>';
+ }).join('')+'</div>').join('')+'</div></section>';
+ }
+ function upgradesHTML(m,disabled){
             if(!m?.classKey)return '<p class="rest-empty">Kies eerst een klasse.</p>';
             const hero=HERO_CLASSES[m.classKey],floor=xpForLevel(m.level),next=xpForLevel(m.level+1),progress=m.level>=MAX_PLAYER_LEVEL?100:Math.round((m.xp-floor)/(next-floor)*100);
             return '<div class="panel-title"><h3>Attribute points</h3><span>'+m.attributePoints+' beschikbaar</span></div><div class="xp-caption"><b>Level '+m.level+'</b><span>'+m.xp+' XP · '+(m.level>=MAX_PLAYER_LEVEL?'Maximaal level':(next-m.xp)+' tot level '+(m.level+1))+'</span></div><div class="xp-track"><span style="width:'+progress+'%"></span></div><div class="attribute-grid">'+Object.entries(ATTRIBUTES).map(([key,definition])=>{

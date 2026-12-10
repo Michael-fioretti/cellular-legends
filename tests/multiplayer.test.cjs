@@ -205,7 +205,7 @@ test('a defeated squad can buy one server-validated revive per player and retry 
   const state=record.state??record;for(const member of Object.values(state.members))member.hp=0;
   const engine=new sharedRules.SquadEngine(state);engine.nextTurn();engine.publish();
  });
- await f.app.store.update(host.code,record=>{const members=(record.state??record).members;members[host.id].inventory.coins=40;members[guest.id].inventory.coins=10;});
+ await f.app.store.update(host.code,record=>{const members=(record.state??record).members;members[host.id].inventory.coins=40;members[guest.id].inventory.coins=10;members[host.id].freeRevivesUsed=3;members[guest.id].freeRevivesUsed=3;});
  const defeated=accepted(await f.read(host)).state;
  assert.equal(defeated.status,'lobby');assert.equal(defeated.battle.result,'defeat');
  const unchanged=accepted(await f.read(guest)).state;
@@ -359,4 +359,11 @@ test('quiz deadlines are 15 seconds, do not reset on reload, and reject late ans
  const expired=accepted(await f.command(host,'action',movePayload(state,host,question,-1,skill))).state;
  assert.equal(expired.members[host.id].shield,true);
  assert.equal(expired.members[host.id].atp,200-skill.cost+12);
+});
+
+test('first revive is free and the same defeat cannot be redeemed twice',async t=>{
+ const f=await fixture(t),{host,guest}=await pair(f);await startBattle(f,host,guest);
+ await f.app.store.update(host.code,record=>{const state=record.state??record;for(const member of Object.values(state.members)){member.hp=0;member.inventory.coins=0;}const engine=new sharedRules.SquadEngine(state);engine.nextTurn();engine.publish();});
+ const result=accepted(await f.command(host,'revive')).state;assert.equal(result.members[host.id].inventory.coins,0);assert.equal(result.members[host.id].freeRevivesUsed,1);
+ rejected(await f.command(host,'revive'));assert.deepEqual(accepted(await f.read(guest)).state,result);
 });

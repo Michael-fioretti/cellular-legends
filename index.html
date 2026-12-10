@@ -1164,6 +1164,24 @@ html[data-theme="light"] .cl-orb-tree{background:radial-gradient(ellipse at 50% 
 .campaign-node.node-boss>span{width:clamp(28px,4vw,36px);height:clamp(28px,4vw,36px);border-radius:50%;background:#542923;color:#fde68a;border:2px solid #fbbf24;font-weight:900;box-shadow:0 0 8px #fbbf2455}
 html[data-theme="light"] .campaign-node.node-boss:not(.node-cleared):not(.node-current)>span{background:#ffedd5;color:#92400e;border-color:#b45309}
 </style>
+<style id="cl-body-world-exploration">
+.cl-body-world{border:1px solid #587b9b;border-radius:1rem;padding:1rem;background:radial-gradient(ellipse at center,#1d3853,#101a2d);color:#e2eef8;text-align:center;margin:0 0 1rem}
+.cl-body-map{position:relative;max-width:320px;aspect-ratio:220/340;margin:.5rem auto;isolation:isolate}.cl-body-map>svg{width:100%;height:100%;display:block}
+.cl-body-pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.2rem;color:#eff6ff;--pin:#67e8f9;z-index:2;background:none;border:0;text-shadow:0 1px 5px #020617;font-size:.75rem}
+.cl-body-pin>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--pin);background:#142942;color:var(--pin);box-shadow:0 0 10px var(--pin);font-size:1.1rem}.cl-body-violet{--pin:#c4b5fd}.cl-body-orange{--pin:#fdba74}.cl-body-pink{--pin:#fda4af}.cl-body-pin.is-restored{--pin:#86efac}.cl-body-pin.is-locked{opacity:.55}.cl-body-pin.is-available{cursor:pointer}.cl-body-pin:focus-visible{outline:2px solid #facc15;outline-offset:3px}.cl-body-pin.is-available:hover>span,.cl-body-pin[aria-pressed="true"]>span{background:#285375}
+html[data-theme="light"] .cl-body-world{background:radial-gradient(ellipse at center,#dceef4,#bcd6e4);color:#193348}html[data-theme="light"] .cl-body-pin b{color:#102a43;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.cl-elite-marker{display:inline-block;font-size:.68rem;letter-spacing:.08em;font-weight:800;border:1px solid #eab308;border-radius:.5rem;padding:.2rem .45rem;background:#3c2811;color:#fde68a;text-shadow:none}
+html[data-theme="light"] .cl-elite-marker{background:#fef3c7;color:#854d0e}
+.route-card-cache .route-art-core,.route-card-hidden .route-art-core{filter:drop-shadow(0 0 12px currentColor)}
+#battle-arena-card[data-body-zone="1"]{background:repeating-linear-gradient(165deg,transparent 0 28px,#b47e6920 29px 35px),radial-gradient(ellipse at 50% 20%,#855b49,#231c36 72%)!important}
+#battle-arena-card[data-body-zone="2"]{background:radial-gradient(circle at 25% 35%,#a78bfa38 0 10%,transparent 11%),radial-gradient(circle at 80% 30%,#e0c3fc30 0 13%,transparent 14%),radial-gradient(ellipse at 50% 20%,#564178,#151c38 74%)!important}
+#battle-arena-card[data-body-zone="3"]{background:repeating-linear-gradient(100deg,#b65c4a24 0 18px,transparent 19px 55px),radial-gradient(ellipse at 55% 20%,#8d5743,#301b2d 78%)!important}
+#battle-arena-card[data-body-zone="4"]{background:radial-gradient(ellipse at 15% 28%,#f43f5e44 0 7%,transparent 8%),radial-gradient(ellipse at 80% 44%,#fb718544 0 9%,transparent 10%),radial-gradient(ellipse at 50% 20%,#7f263c,#2e1024 75%)!important}
+html[data-theme="light"] #battle-arena-card[data-body-zone="1"]{background:repeating-linear-gradient(165deg,transparent 0 28px,#b47e6920 29px 35px),linear-gradient(155deg,#e9d4c6,#c69c90)!important}
+html[data-theme="light"] #battle-arena-card[data-body-zone="2"]{background:radial-gradient(circle at 25% 35%,#a78bfa33 0 10%,transparent 11%),linear-gradient(155deg,#e4dff2,#aba6cd)!important}
+html[data-theme="light"] #battle-arena-card[data-body-zone="3"]{background:repeating-linear-gradient(100deg,#b65c4a20 0 18px,transparent 19px 55px),linear-gradient(155deg,#f1ddc6,#cca28f)!important}
+html[data-theme="light"] #battle-arena-card[data-body-zone="4"]{background:radial-gradient(ellipse at 15% 28%,#f43f5e22 0 7%,transparent 8%),linear-gradient(155deg,#f2d5dc,#ca95a6)!important}
+</style>
 </head>
 <body class="h-full flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
 
@@ -2321,11 +2339,12 @@ function addMaterials(member,drops){
 }
 function enemyDrop(enemy,region=1,multiplier=1){
  const bonus=Math.floor((region-1)/2),drops=enemy.isBoss?{lipid:3+bonus,protein:3+bonus,mineral:3+bonus,nucleus:1}:[{lipid:2+bonus,protein:1},{protein:2+bonus,mineral:1},{mineral:2+bonus,lipid:1}][enemy.kind||0];
+ if(enemy.isElite)drops.nucleus=(drops.nucleus||0)+1;
  return Object.fromEntries(Object.entries(drops).map(([key,n])=>[key,n*multiplier]));
 }
 function awardEnemyLoot(state,enemy){
  const b=state.battle,drops=enemyDrop(enemy,b.level,b.routeEffect==='danger'?2:1);
- for(const member of Object.values(state.members)){addMaterials(member,drops);member.inventory.coins+=(enemy.isBoss?35:10)*b.level*(b.routeEffect==='danger'?2:1);grantUnlockPoints(member,enemy.isBoss?3:1);}
+ for(const member of Object.values(state.members)){addMaterials(member,drops);member.inventory.coins+=(enemy.isBoss?35:10)*b.level*(b.routeEffect==='danger'?2:1);grantUnlockPoints(member,enemy.isBoss?3:1);if(enemy.isElite){member.inventory.coins+=20;grantUnlockPoints(member,2);}}
  b.loot??={lipid:0,protein:0,mineral:0,nucleus:0};for(const [key,n] of Object.entries(drops))b.loot[key]+=n;
  b.log.push(enemy.name+' geeft munten en dropt '+Object.entries(drops).map(([k,n])=>n+' '+MATERIALS[k].short).join(', ')+' voor elke speler.');
  return drops;
@@ -2341,12 +2360,45 @@ function craftRecipe(member,id){
  if(!equipped||equipped.tier<recipe.tier)member.equipment[recipe.slot]=id;
  return recipe;
 }
-function routeOptions(stageIndex){
+const EXPLORATION_STOPS=[
+ {id:'cache',name:'Verloren vesikel',type:'Schatkist',icon:'package',description:'Een verborgen transportblaasje bevat achtergelaten voorraden.',reward:'Iedereen +40 munten · +2 eiwit · +1 kernfragment',effect:'cache'},
+ {id:'hidden',name:'Verborgen nucleolus',type:'Geheim gebied',icon:'sparkles',description:'Ontdek een verborgen celgebied met waardevolle materialen.',reward:'Iedereen +3 UP · +1 kernfragment',effect:'hidden'},
+ {id:'elite',name:'Mutatiezone',type:'Zeldzame vijand',icon:'zap',description:'Een zeldzame elitecel bewaakt deze route.',reward:'Elitecel +50% HP · extra 20 munten, kernfragment en 2 UP bij verslaan',effect:'elite'}
+];
+function routeOptions(stageIndex,rng=Math.random){
  // Always offer three genuinely different stops; the selection changes each stage.
  const order=[[0,1,2],[3,0,5],[4,2,1],[1,3,5],[2,4,0],[5,1,3]][(stageIndex-1)%6];
- return order.map((i,index)=>index===2&&stageIndex%3===0?{id:'market',name:'Golgi-market',type:'Handelspost',icon:'shopping-bag',description:'Bezoek de handelspost en ontvang een handelsbonus.',reward:'Iedereen +25 munten · koop materialen, armor en herstelitems in Market',effect:'market'}:({...ROUTE_PLACES[i]}));
+ const options=order.map((i,index)=>index===2&&stageIndex%3===0?{id:'market',name:'Golgi-market',type:'Handelspost',icon:'shopping-bag',description:'Bezoek de handelspost en ontvang een handelsbonus.',reward:'Iedereen +25 munten · koop materialen, armor en herstelitems in Market',effect:'market'}:({...ROUTE_PLACES[i]}));
+ if(stageIndex>1&&rng()<.65){
+  const pool=EXPLORATION_STOPS.filter(stop=>stop.effect!=='elite'||stageIndex%STAGES_PER_REGION!==5);
+  const slot=stageIndex%3===0?1:2;
+  options[slot]={...pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))]};
+ }
+ return options;
 }
-function createJourney(state){return {id:state.restId+':route',stageIndex:state.stageIndex,status:'voting',options:routeOptions(state.stageIndex),votes:{},winnerId:null,tied:false,answers:{},questions:{},summary:''};}
+const BODY_ZONES={
+ 1:{name:'Huid',sub:'Bescherm de huidbarrière',tone:'cyan',boss:'Kolonie Alpha',enemies:['Bacteriekolonie','Huidindringer','Biofilmcel'],x:23,y:45},
+ 2:{name:'Longen',sub:'Bestrijd een luchtweginfectie',tone:'violet',boss:'Luchtwegvirus Omega',enemies:['Viruszwerm','Luchtwegindringer','Viruskloon'],x:50,y:28},
+ 3:{name:'Darmen',sub:'Herstel de darmbarrière',tone:'orange',boss:'Darmkolonie Omega',enemies:['Ziekmakende bacterie','Darmindringer','Biofilmcel'],x:51,y:48},
+ 4:{name:'Bloedbaan',sub:'Bestrijd ziekteverwekkers',tone:'pink',boss:'Infectiekern Omega',enemies:['Bacteriezwerm','Virusindringer','Infectiecel'],x:50,y:71}
+};
+function bodyZoneOrder(state){
+ const order=[];
+ for(const id of state.bodyOrder||[])if(Number.isInteger(id)&&BODY_ZONES[id]&&!order.includes(id))order.push(id);
+ for(const id of [1,2,3,4])if(!order.includes(id))order.push(id);
+ return order;
+}
+function bodyZoneId(state,stageIndex=state.stageIndex){return bodyZoneOrder(state)[Math.min(3,Math.max(0,Math.floor(stageIndex/6)))];}
+function bodyTravelOptions(state){
+ const visited=bodyZoneOrder(state).slice(0,Math.floor(state.stageIndex/6));
+ return [1,2,3,4].filter(id=>!visited.includes(id)).map(id=>({id:'organ-'+id,zoneId:id,name:BODY_ZONES[id].name,type:'Nieuwe lichaamszone',icon:'map-pin',description:BODY_ZONES[id].sub,reward:'6 nieuwe stages · eindboss · XP en loot',effect:'travel'}));
+}
+function selectBodyZone(state,zoneId){
+ const slot=Math.floor(state.stageIndex/6),visited=bodyZoneOrder(state).slice(0,slot);
+ if(state.stageIndex%6!==0||slot<1||slot>3||!BODY_ZONES[zoneId]||visited.includes(zoneId))throw new Error('Deze lichaamszone is niet beschikbaar.');
+ state.bodyOrder=[...visited,zoneId];
+}
+function createJourney(state){return {id:state.restId+':route',stageIndex:state.stageIndex,status:'voting',options:state.stageIndex>0&&state.stageIndex%6===0&&state.stageIndex<24?bodyTravelOptions(state):routeOptions(state.stageIndex),votes:{},winnerId:null,tied:false,answers:{},questions:{},summary:''};}
 function journeyComplete(state){return !state.journey||state.journey.status==='resolved'||state.stageIndex>=24;}
 
 
@@ -2403,15 +2455,15 @@ function chooseQuestion(member){
  return list[Math.floor(Math.random()*list.length)];
 }
 function questionDifficulty(question){return Object.keys(QUESTION_DATABASE).find(key=>QUESTION_DATABASE[key].some(q=>q.id===question.id));}
-function encounterInfo(stageIndex,partySize=1){
+function encounterInfo(stageIndex,partySize=1,zoneId=null){
  const index=Math.max(0,Math.min(CAMPAIGN_LENGTH-1,stageIndex)),level=Math.floor(index/STAGES_PER_REGION)+1,part=index%STAGES_PER_REGION,isBoss=part===5;
- return {stageIndex:index,level,part,isBoss,title:STAGE_TITLES[part],region:STAGE_NAMES[level],name:isBoss?ENEMY_NAMES[level]:STAGE_TITLES[part],count:isBoss?1:Math.max(1,Math.min(4,partySize))+Math.ceil(part/2)};
+ const zone=BODY_ZONES[zoneId||level];return {stageIndex:index,level,zoneId:zoneId||level,part,isBoss,title:STAGE_TITLES[part],region:zone.name,name:isBoss?zone.boss:STAGE_TITLES[part],count:isBoss?1:Math.max(1,Math.min(4,partySize))+Math.ceil(part/2)};
 }
-function createEncounter(stageIndex,partySize){
- const info=encounterInfo(stageIndex,partySize),enemies=[];
+function createEncounter(stageIndex,partySize,zoneId=null){
+ const info=encounterInfo(stageIndex,partySize,zoneId),enemies=[];
  for(let i=0;i<info.count;i++){
   const kind=(i+info.part)%3,hp=info.isBoss?Math.round(ENEMY_HP[info.level]*(1+.3*(partySize-1))):[32,42,48][kind]+(info.level-1)*8;
-  enemies.push({id:'enemy-'+i,name:info.isBoss?info.name:ENEMY_ROSTERS[info.level][kind],hp,maxHp:hp,damage:info.isBoss?9+info.level*4:6+kind+(info.level-1)*2,isBoss:info.isBoss,spriteLevel:info.level,kind});
+  enemies.push({id:'enemy-'+i,name:info.isBoss?info.name:BODY_ZONES[info.zoneId].enemies[kind],hp,maxHp:hp,damage:info.isBoss?9+info.level*4:6+kind+(info.level-1)*2,isBoss:info.isBoss,spriteLevel:info.zoneId,kind});
  }
  return {...info,enemies};
 }
@@ -2583,24 +2635,25 @@ class SquadEngine{
    if(payload.quizId!==question?.id||!Number.isInteger(payload.answer)||payload.answer<0||payload.answer>=question.options.length)throw new Error('Ongeldig eventantwoord.');
    route.answers[id]={correct:payload.answer===question.correct,answer:payload.answer};m.questionHistory.push(question.id);m.questionHistory=m.questionHistory.slice(-24);recordLearningAnswer(m,question,payload.answer);m.isReady=false;this.resolveJourney();
   }else if(command==='revive'){
-    const b=s.battle,cost=30;
+    const b=s.battle,cost=(m.freeRevivesUsed||0)<3?0:30;
     if(s.status!=='lobby'||b?.result!=='defeat'||!m.classKey)throw new Error('Je kunt alleen na een nederlaag reviven.');
     if(m.reviveBattleId===b.id)throw new Error('Je hebt deze revive al gebruikt voor deze nederlaag.');
     if(m.inventory.coins<cost)throw new Error('Je hebt 30 munten nodig voor een revive.');
-    m.inventory.coins-=cost;
+    m.inventory.coins-=cost;if(cost===0)m.freeRevivesUsed=(m.freeRevivesUsed||0)+1;
     m.hp=Math.max(m.hp,Math.ceil(m.maxHp*.7));
     m.atp=Math.max(m.atp,Math.ceil(m.maxAtp*.6));
     m.reviveBattleId=b.id;m.restId=s.restId;m.restChoice='revive';m.isReady=false;
-    b.log.push(m.name+' heeft een revive gekocht voor 30 munten.');
+    b.log.push(m.name+(cost?' heeft een revive gekocht voor 30 munten.':' heeft een gratis revive gebruikt.'));
    }else if(command==='start'){
    if(id!==s.hostId)throw new Error('Alleen de host kan starten.');if(s.status!=='lobby')throw new Error('Het gevecht is al gestart.');
    if(!journeyComplete(s))throw new Error('Iedereen stemt eerst; rond ook het event af.');
    if(Object.values(s.members).some(member=>!member.classKey||!member.isReady))throw new Error('Iedereen, ook de host, moet eerst op Ik ben gereed klikken.');
-   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.talentTrees={};member.unlockPoints=0;member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
-   const partySize=Object.keys(s.members).length,encounter=createEncounter(s.stageIndex,partySize);
+   if(s.stageIndex>=CAMPAIGN_LENGTH){s.stageIndex=0;s.bodyOrder=[];s.teamKills=0;s.teamXp=0;s.pointsAwarded=0;s.restId=null;s.journey=null;for(const member of Object.values(s.members)){member.xp=0;member.level=1;member.attributes=blankAttributes();member.attributePoints=0;member.pointsEarned=0;member.inventory=emptyInventory();member.equipment=emptyEquipment();member.talentTrees={};member.unlockPoints=0;member.freeRevivesUsed=0;member.reviveBattleId=null;member.learningProgress={attempts:0,correct:0,review:{}};member.questionHistory=[];refreshMemberStats(member,true);}}
+   const partySize=Object.keys(s.members).length,encounter=createEncounter(s.stageIndex,partySize,bodyZoneId(s));
    const route=s.journey?.stageIndex===s.stageIndex?s.journey.options.find(o=>o.id===s.journey.winnerId):null;
    if(route?.effect==='danger')for(const enemy of encounter.enemies){enemy.maxHp=enemy.hp=Math.ceil(enemy.hp*1.2);enemy.damage=Math.ceil(enemy.damage*1.15);}
    if(route?.effect==='shelter')for(const enemy of encounter.enemies)enemy.damage=Math.max(1,Math.floor(enemy.damage*.8));
+   if(route?.effect==='elite'&&!encounter.isBoss&&encounter.enemies.length){const elite=encounter.enemies[0];elite.isElite=true;elite.name='Elite · '+elite.name;elite.maxHp=elite.hp=Math.ceil(elite.hp*1.5);elite.damage=Math.ceil(elite.damage*1.2);}
    for(const member of Object.values(s.members)){member.isReady=false;member.shield=false;member.focused=false;member.restChoice=null;member.skillCooldowns={};member.battleStats={damage:0,healing:0,blocked:0};}
    const initiative=createInitiative(s.members,encounter.enemies);s.currentLevel=encounter.level;s.status='battle';
    s.battle={...encounter,id:crypto.randomUUID(),partySize,initiative,turnQueue:initiative.map(e=>e.id),turnIndex:0,turnNumber:0,round:1,activeActorId:null,activePlayerId:null,phase:null,events:[],eventSeq:0,loot:{lipid:0,protein:0,mineral:0,nucleus:0},routeName:route?.name||null,routeEffect:route?.effect||null,log:['Stage '+(s.stageIndex+1)+' / '+CAMPAIGN_LENGTH+' · '+encounter.title,'Initiative: '+initiative.map(e=>e.name+' ('+e.total+')').join(' → ')],result:null,tauntPlayerId:null};syncEnemyHealth(s.battle);this.setCurrentActor();
@@ -2624,6 +2677,9 @@ class SquadEngine{
     if(stop.effect==='supplies')for(const m of players)addMaterials(m,{lipid:3,protein:3,mineral:3});
     if(stop.effect==='market')for(const m of players)m.inventory.coins+=25;
     if(stop.effect==='rare')for(const m of players)addMaterials(m,{nucleus:1,protein:2});
+    if(stop.effect==='travel')selectBodyZone(s,stop.zoneId);
+    if(stop.effect==='cache')for(const m of players){m.inventory.coins+=40;addMaterials(m,{protein:2,nucleus:1});}
+    if(stop.effect==='hidden')for(const m of players){grantUnlockPoints(m,3);addMaterials(m,{nucleus:1});}
     route.status='resolved';route.summary+=' '+stop.reward;
    }
   }
@@ -2846,14 +2902,19 @@ class SquadEngine{
             Object.assign(gameState,{selectedClass:m.classKey,heroHp:m.hp,heroMaxHp:m.maxHp,heroAtp:m.atp,heroMaxAtp:m.maxAtp,isShielded:m.shield,ph:m.ph,temp:m.temp,enemyHp:activeCampaign().battle?.enemyHp||0,maxEnemyHp:activeCampaign().battle?.maxEnemyHp||1});updateHeroHUD();
         }
         function resourceBarHTML(current,max,type){return '<div class="resource-line resource-'+type+'"><div><b>'+(type==='hp'?'HP':'ATP · mana')+'</b><span>'+current+' / '+max+'</span></div><div class="resource-track" role="progressbar" aria-label="'+(type==='hp'?'Gezondheid':'ATP, mana')+'" aria-valuenow="'+current+'" aria-valuemin="0" aria-valuemax="'+max+'"><span style="width:'+Math.min(100,Math.round(current/max*100))+'%"></span></div></div>';}
-        function campaignSummaryHTML(s){
-            const done=s.stageIndex>=CAMPAIGN_LENGTH,info=encounterInfo(s.stageIndex,Object.keys(s.members).length);
-            const regions=[
-                {name:'Cytoplasma Plains',sub:'De levende buitenwereld',tone:'cyan'},
-                {name:'ER & Golgi Highway',sub:'Transport en verwerking',tone:'violet'},
-                {name:'Mitochondrial Reactor',sub:'De energiezone',tone:'orange'},
-                {name:'The Nucleus Gate',sub:'De genetische kern',tone:'pink'}
-            ];
+        function bodyMapHTML(s){
+ const slot=Math.floor(s.stageIndex/6),order=bodyZoneOrder(s),active=bodyZoneId(s),travel=s.journey?.status==='voting'&&s.journey.options.some(o=>o.effect==='travel');
+ const options=s.journey?.options||[],me=s.members[isSquadMode?myUserId:'solo'];
+ const outline='<svg viewBox="0 0 220 340" aria-hidden="true"><g stroke="#75b6d2" stroke-width="1.6" fill="#203d57"><ellipse cx="110" cy="33" rx="26" ry="29"/><path d="M92 59 L87 70 Q60 72 46 84 L13 164 Q10 175 19 178 Q28 181 34 170 L66 117 L72 194 L66 312 Q66 324 82 324 L97 220 L110 201 L123 220 L138 324 Q154 324 154 312 L148 194 L154 117 L186 170 Q192 181 201 178 Q210 175 207 164 L174 84 Q160 72 133 70 L128 59 Z"/></g><g stroke="#e879f9" stroke-width="2.2" fill="none" opacity=".8"><path d="M110 65V190L83 310 M110 190L137 310 M110 80L23 168 M110 80L197 168"/></g><g fill="#a78bfa" stroke="#ddd6fe" stroke-width="1.4"><path d="M105 78 C89 70 76 90 76 111 Q76 127 104 118 Z"/><path d="M115 78 C131 70 144 90 144 111 Q144 127 116 118 Z"/></g><path d="M88 137 Q134 127 135 151 Q135 177 89 175 Q78 158 104 155 Q140 150 100 146 Q83 146 86 165" fill="none" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/><circle cx="110" cy="119" r="8" fill="#fb7185"/></svg>';
+ return '<section class="cl-body-world"><h3>Menselijk lichaam · Wereldkaart</h3><div class="cl-body-map">'+outline+Object.entries(BODY_ZONES).map(([key,z])=>{
+ const id=Number(key),visited=order.indexOf(id)<slot,option=options.find(o=>o.zoneId===id),available=travel&&!!option&&!!me?.classKey&&!campaignRequestPending,chosen=travel?s.journey.votes[me?.id]===option?.id:false;
+ const label=z.name+' · '+(visited?'Hersteld':available?'Kies als volgende zone':id===active?'Actief':'Nog niet bezocht');
+ return '<button type="button" class="cl-body-pin cl-body-'+z.tone+' '+(visited?'is-restored':available?'is-available':id===active?'is-active':'is-locked')+'" style="left:'+z.x+'%;top:'+z.y+'%" title="'+label+'" aria-label="'+label+'" '+(available?'onclick="voteRoute(&#39;'+escapeHTML(s.journey.id)+'&#39;,&#39;'+option.id+'&#39;)" aria-pressed="'+chosen+'"':'disabled')+'><span>'+ (visited?'✓':available?'✦':id===active?'●':'○')+'</span><b>'+z.name+'</b></button>';
+ }).join('')+'</div><p class="panel-note">'+(travel?'Stem op een nieuw lichaamsdeel.':'Reis door het lichaam en herstel de aangetaste zones.')+'</p></section>';
+}
+function campaignSummaryHTML(s){
+            const done=s.stageIndex>=CAMPAIGN_LENGTH,info=encounterInfo(s.stageIndex,Object.keys(s.members).length,bodyZoneId(s));
+            const regions=bodyZoneOrder(s).map(id=>({...BODY_ZONES[id],id}));
             let map='',resultBanner='';
             for(let region=1;region<=4;region++){
                 const meta=regions[region-1],start=(region-1)*6;
@@ -2863,7 +2924,7 @@ class SquadEngine{
                     const index=start+step,current=!done&&index===s.stageIndex,boss=step===5,cleared=index<s.stageIndex;
                     nodes+='<span class="campaign-node '+(cleared?'node-cleared ':'')+(current?'node-current ':'')+(boss?'node-boss':'')+'" title="Stage '+(index+1)+(boss?' · Boss':'')+'" aria-label="Stage '+(index+1)+(cleared?' voltooid':current?' huidige stage':'')+'"><span>'+(String(index+1).padStart(2,'0'))+'</span></span>';
                 }
-                map+='<div class="campaign-region campaign-region-'+meta.tone+'"><div class="campaign-region-heading"><span class="campaign-region-symbol">'+region+'</span><div><b>'+meta.name+'</b><small>'+meta.sub+'</small></div><strong>'+completed+'/6</strong></div><div class="campaign-region-route">'+nodes+'</div><div class="campaign-region-landscape">'+regionScenerySVG(region)+'</div></div>';
+                map+='<div class="campaign-region campaign-region-'+meta.tone+'"><div class="campaign-region-heading"><span class="campaign-region-symbol">'+region+'</span><div><b>'+meta.name+'</b><small>'+meta.sub+'</small></div><strong>'+completed+'/6</strong></div><div class="campaign-region-route">'+nodes+'</div><div class="campaign-region-landscape">'+regionScenerySVG(meta.id)+'</div></div>';
             }
             const battle=s.battle;
             if(battle?.result==='victory'){
@@ -2872,7 +2933,7 @@ class SquadEngine{
             }else if(battle?.result==='defeat'){
                 resultBanner='<section class="campaign-result campaign-result-loss" role="status"><span class="campaign-result-icon" aria-hidden="true">🛡️</span><div class="campaign-result-copy"><b>TEAM VERSLAGEN</b><p>Rust uit, koop eventueel een revive en probeer deze stage opnieuw.</p></div></section>';
             }
-            return resultBanner+'<div class="campaign-caption"><b>'+(done?'Campagne voltooid':s.battle?.result==='defeat'?'Stage '+(s.stageIndex+1)+' opnieuw':info.region+' · '+(info.isBoss?'Boss':info.title))+'</b><span>'+(done?'24 / 24':(s.stageIndex+1)+' / 24')+' stages · '+s.teamKills+' teamkills</span></div><div class="campaign-map" aria-label="Campagnekaart met vier regio’s en 24 stages">'+map+'</div>';
+            return resultBanner+bodyMapHTML(s)+'<div class="campaign-caption"><b>'+(done?'Campagne voltooid':s.battle?.result==='defeat'?'Stage '+(s.stageIndex+1)+' opnieuw':info.region+' · '+(info.isBoss?'Boss':info.title))+'</b><span>'+(done?'24 / 24':(s.stageIndex+1)+' / 24')+' stages · '+s.teamKills+' teamkills</span></div><div class="campaign-map" aria-label="Campagnekaart met vier regio’s en 24 stages">'+map+'</div>';
         }
         window.setRestTab=function(prefix,tab){
             if(!REST_TAB_NAMES.includes(tab))return;restTabs[prefix]=tab;
@@ -2977,7 +3038,7 @@ class SquadEngine{
         window.claimInventoryQuest=questId=>campaignCommand('claim-quest',{questId});
         function routeHTML(s,m,disabled){
             const route=s.journey;
-            if(!route)return '<div class="rest-empty"><h3>'+(s.stageIndex>=CAMPAIGN_LENGTH?'De celkern is bevrijd!':'De expeditie begint')+'</h3><p>'+(s.stageIndex>=CAMPAIGN_LENGTH?'Een nieuwe campagne begint met lege uitrusting en level 1.':'Na elk gewonnen gevecht kiezen jullie samen één van drie stops. Nu staat de eerste verkenning klaar.')+'</p></div>';
+            if(!route)return '<div class="rest-empty"><h3>'+(s.stageIndex>=CAMPAIGN_LENGTH?'Het lichaam is hersteld!':'De expeditie begint')+'</h3><p>'+(s.stageIndex>=CAMPAIGN_LENGTH?'Een nieuwe campagne begint met lege uitrusting en level 1.':'Na elk gewonnen gevecht kiezen jullie samen een volgende stop of lichaamszone. Nu staat de eerste verkenning klaar.')+'</p></div>';
             const me=m?.id,voted=route.votes[me],count=Object.keys(route.votes).filter(id=>s.members[id]).length;
             const visuals={
                 spring:{tag:'LIFE SPRING',subtitle:'Herstel-oase',tone:'aqua',symbol:'✦'},
@@ -2986,7 +3047,8 @@ class SquadEngine{
                 tunnel:{tag:'HIGH RISK',subtitle:'Lysosoomtunnel',tone:'crimson',symbol:'⚡'},
                 shelter:{tag:'SAFE HAVEN',subtitle:'Membraanschuilplaats',tone:'blue',symbol:'◈'},
                 archive:{tag:'RARE DISCOVERY',subtitle:'DNA-archief',tone:'pink',symbol:'⌘'},
-                market:{tag:'TRADE OUTPOST',subtitle:'Golgi-market',tone:'gold',symbol:'✧'}
+                market:{tag:'TRADE OUTPOST',subtitle:'Golgi-market',tone:'gold',symbol:'✧'},
+                cache:{tag:'TREASURE',subtitle:'Verborgen schatkist',tone:'gold',symbol:'⬡'},hidden:{tag:'SECRET AREA',subtitle:'Zeldzame ontdekking',tone:'pink',symbol:'✦'},elite:{tag:'ELITE ENCOUNTER',subtitle:'Risico & extra buit',tone:'crimson',symbol:'⚡'},'organ-1':{tag:'BODY ZONE',subtitle:'Huidbarrière',tone:'aqua',symbol:'◈'},'organ-2':{tag:'BODY ZONE',subtitle:'Luchtwegen',tone:'violet',symbol:'✧'},'organ-3':{tag:'BODY ZONE',subtitle:'Darmbarrière',tone:'gold',symbol:'⌬'},'organ-4':{tag:'BODY ZONE',subtitle:'Bloedcirculatie',tone:'crimson',symbol:'♥'}
             };
             let html='<div class="panel-title route-panel-heading"><h3>Plan je volgende route</h3><span>'+(route.status==='voting'?count+' / '+Object.keys(s.members).length+' stemmen':'Route gekozen')+'</span></div><p class="panel-note">Kies samen één bestemming. Iedere route heeft een eigen voordeel — en sommige brengen extra risico met zich mee.</p><div class="route-options route-options-premium">'+route.options.map((option,index)=>{
                 const names=Object.entries(route.votes).filter(([id,vote])=>s.members[id]&&vote===option.id).map(([id])=>s.members[id].name),selected=voted===option.id,winner=route.winnerId===option.id,visual=visuals[option.id]||visuals.lab;
@@ -3028,8 +3090,9 @@ class SquadEngine{
             document.getElementById(prefix+'-question-settings').innerHTML='<div class="question-settings"><label for="'+prefix+'-question-mode">Jouw vragenniveau</label><select id="'+prefix+'-question-mode" onchange="setQuestionDifficulty(this.value)" '+(disabled||!m?.classKey?'disabled':'')+'>'+Object.entries(QUESTION_MODES).map(([id,label])=>'<option value="'+id+'" '+(m?.questionMode===id?'selected':'')+'>'+label+'</option>').join('')+'</select><p>96 biologievragen. Gemengd wisselt makkelijk, gemiddeld en moeilijk af. Oefentoets bevat extra moeilijke toepassingsvragen. Dit verandert alleen jouw vragen.</p></div>';
             const canRest=s.restId&&m?.classKey&&m.restId!==s.restId&&!disabled;
             const defeat=s.battle?.result==='defeat',revived=defeat&&m?.reviveBattleId===s.battle?.id;
-            const canRevive=defeat&&!!m?.classKey&&!revived&&!disabled&&(m?.inventory?.coins??0)>=30;
-            const reviveControl=defeat?'<div class="rest-recovery"><b>Revive</b><p>Herstel naar 70% HP en 60% ATP. Kost 30 munten.</p>'+(revived?'<span>Revive al gebruikt voor deze nederlaag.</span>':'<button onclick="buyRevive()" '+(canRevive?'':'disabled')+'>Koop revive · 30 munten</button>')+'<small>'+(revived?'':canRevive?'Eenmalig per speler per nederlaag.':'Niet genoeg munten. Reclame-revive is nog niet beschikbaar.')+'</small></div>':'';
+            const free=Math.max(0,3-(m?.freeRevivesUsed||0)),cost=free?0:30;
+            const canRevive=defeat&&!!m?.classKey&&!revived&&!disabled&&(m?.inventory?.coins??0)>=cost;
+            const reviveControl=defeat?'<div class="rest-recovery"><b>Revive · '+free+'/3 gratis over</b><p>Herstel naar 70% HP en 60% ATP.</p>'+(revived?'<span>Revive al gebruikt voor deze nederlaag.</span>':'<button onclick="buyRevive()" '+(canRevive?'':'disabled')+'>'+(free?'Gratis revive':'Koop revive · 30 munten')+'</button>')+'<small>Eenmalig per speler per nederlaag. '+(!canRevive&&!revived&&!free?'Niet genoeg munten.':'')+'</small></div>':'';
             document.getElementById(prefix+'-rest-controls').innerHTML=!s.restId?'<p class="panel-note">Kies je klasse en niveau. Start wanneer iedereen klaar is.</p>':'<div class="rest-recovery"><b>Extra herstel</b><p>25% HP en ATP is al hersteld.</p><div><button onclick="chooseRest(\'health\')" '+(canRest?'':'disabled')+'>+35% HP</button><button onclick="chooseRest(\'energy\')" '+(canRest?'':'disabled')+'>+50% ATP</button></div><span role="status">'+(m?.restId===s.restId?(m.restChoice==='health'?'HP hersteld ✓':m.restChoice==='revive'?'Revive gebruikt ✓':'ATP hersteld ✓'):'Kies één extra herstel.')+'</span></div>';
             document.getElementById(prefix+'-rest-controls').innerHTML+=reviveControl;
             const loot=s.battle?.loot;document.getElementById(prefix+'-loot-summary').innerHTML=loot&&Object.values(loot).some(n=>n>0)?'<b>Drops van dit gevecht</b><p>'+Object.entries(loot).filter(([,n])=>n>0).map(([key,n])=>'+'+n+' '+MATERIALS[key].short).join(' · ')+'</p>':'';
@@ -3148,7 +3211,7 @@ class SquadEngine{
             const hpPercent=Math.max(0,Math.min(100,Math.round(actor.hp/Math.max(1,actor.maxHp)*100)));
             return '<button id="actor-'+escapeHTML(actor.id)+'" type="button" onclick="'+(enemy?'selectEnemyTarget':'selectAllyTarget')+'(\''+escapeHTML(actor.id)+'\')" '+(enemy&&actor.hp<=0?'disabled':'')+' aria-pressed="'+selected+'" aria-label="'+(enemy?'Vijand':'Teamgenoot')+' '+escapeHTML(actor.name)+' kiezen" class="field-actor '+(enemy?'enemy-actor':'player-actor')+' '+(selected?'actor-selected':'')+' '+(active?'actor-current':'')+' '+(!actor.hp?'actor-fallen':'')+'" style="--actor-color:'+color+'">'+
                 (!enemy&&actor.id===me?'<span class="self-label">Jij</span>':'')+
-                '<span class="actor-name">'+escapeHTML(actor.name)+'</span>'+
+                '<span class="actor-name">'+escapeHTML(actor.name)+'</span>'+(enemy&&actor.isElite?'<span class="cl-elite-marker">✦ ZELDZAAM</span>':'')+
                 (enemy&&actor.isBoss?'<span class="cl-boss-phase" data-phase="'+bossPhase(actor)+'">Fase '+bossPhase(actor)+' / 4 · '+['Verkenning','Versterkt','Overdrive','Laatste fase'][bossPhase(actor)-1]+'</span>':'')+
                 (enemy?'<div class="enemy-hp-readout"><span>HP</span><b>'+actor.hp+' / '+actor.maxHp+'</b></div><div class="enemy-hp-track" role="progressbar" aria-label="HP van '+escapeHTML(actor.name)+'" aria-valuenow="'+actor.hp+'" aria-valuemin="0" aria-valuemax="'+actor.maxHp+'"><span style="width:'+hpPercent+'%"></span></div>':'<span class="actor-role">'+escapeHTML(HERO_CLASSES[actor.classKey]?.role||'Teamgenoot')+' · Lv. '+actor.level+'</span>')+
                 '<div class="actor-sprite">'+artwork+'</div>'+
@@ -3168,8 +3231,8 @@ class SquadEngine{
             document.getElementById('field-region').textContent=b.region+' · '+b.title+(b.routeName?' · '+b.routeName:'');
             if(arena){
                 ensureBattleScenery(arena);
-                arena.dataset.region=String(b.level||1);
-                [1,2,3,4].forEach(level=>arena.classList.toggle('biome-'+level,level===(b.level||1)));
+                const zone=b.zoneId||b.level||1;arena.dataset.region=String(zone);arena.dataset.bodyZone=String(zone);
+                [1,2,3,4].forEach(level=>arena.classList.toggle('biome-'+level,level===zone));
             }
             document.getElementById('battle-targets').innerHTML=b.enemies.map(enemy=>actorCard(s,enemy,'enemy')).join('');
             document.getElementById('field-party').innerHTML=Object.values(s.members).map(member=>actorCard(s,member,'player')).join('');

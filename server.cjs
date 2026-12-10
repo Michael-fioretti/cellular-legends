@@ -68,7 +68,7 @@ function checkedPayload(command, value) {
       throw new ApiError(400, 'Ongeldige actiegegevens.');
     }
   }
-  if (command === 'action' && !['attack', 'skill', 'defend', 'item'].includes(payload.type)) {
+  if (command === 'action' && !['attack', 'skill', 'defend', 'meditate', 'item'].includes(payload.type)) {
     throw new ApiError(400, 'Ongeldige gevechtsactie.');
   }
   return payload;
